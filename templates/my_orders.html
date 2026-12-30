@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}我的訂單｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-receipt me-2"></i>我的訂單查詢</h1>
+    <p class="small text-muted mb-0">狀態為「待處理」時可自行取消並回補庫存；一旦進入「製作中」即鎖定不可修改。</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-bm-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>再次訂購
+  </a>
+</div>
+
+{% if orders %}
+  {% set flow_steps = ['待處理', '製作中', '待取貨', '已完成'] %}
+  <div class="d-flex flex-column gap-3">
+    {% for o in orders %}
+    <div class="bm-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-3 border-bottom">
+        <div>
+          <span class="fw-bold fs-6 me-2" style="color: #4A2C5E;">訂單編號：{{ o.order_no }}</span>
+          {% if o.status == '已取消' %}
+            <span class="badge bm-badge-danger">已取消</span>
+          {% elif o.status == '已完成' %}
+            <span class="badge bm-badge-success">已完成</span>
+          {% elif o.status == '待取貨' %}
+            <span class="badge bm-badge-warning">待取貨</span>
+          {% else %}
+            <span class="badge bm-badge-purple">{{ o.status }}</span>
+          {% endif %}
+          {% if o.needs_approval == 1 and o.is_approved == 0 and o.status == '待處理' %}
+            <span class="badge bm-badge-warning ms-1"><i class="bi bi-hourglass-split me-1"></i>大額訂單待主管核准</span>
+          {% endif %}
+          <div class="small text-muted mt-1">
+            下單時間：{{ o.created_at }} ｜ 取貨人：{{ o.customer_name }}（{{ o.phone }}）｜ {{ o.pickup_type }}
+          </div>
+        </div>
+        <div class="text-end">
+          <div class="small text-muted">訂單總額</div>
+          <div class="fs-5 fw-bold" style="color: #4A2C5E;">NT$ {{ "{:,}".format(o.total_amount) }}</div>
+        </div>
+      </div>
+
+      <!-- 狀態進度條 -->
+      {% if o.status != '已取消' %}
+        {% set current_idx = flow_steps.index(o.status) if o.status in flow_steps else 0 %}
+        <div class="order-steps">
+          {% for st in flow_steps %}
+            <div class="order-step {% if loop.index0 < current_idx %}done{% elif loop.index0 == current_idx %}current{% endif %}">
+              {% if loop.index0 < current_idx %}<i class="bi bi-check-lg me-1"></i>{% endif %}{{ st }}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-danger small py-2 my-3 mb-2">
+          <i class="bi bi-x-circle me-1"></i>此訂單已取消。{% if o.cancel_reason %}原因：{{ o.cancel_reason }}{% endif %}
+        </div>
+      {% endif %}
+
+      <!-- 商品明細 -->
+      <div class="mt-3">
+        <div class="small fw-bold text-muted mb-2">購買品項明細：</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for it in o['items'] %}
+            <span class="badge bg-light text-dark border px-3 py-2 fw-normal">
+              {{ it.product_name }} × <strong>{{ it.quantity }}</strong>（NT$ {{ "{:,}".format(it.subtotal) }}）
+            </span>
+          {% endfor %}
+        </div>
+        {% if o.note %}
+          <div class="small text-muted mt-2"><i class="bi bi-chat-left-text me-1"></i>備註：{{ o.note }}</div>
+        {% endif %}
+      </div>
+
+      <!-- 顧客取消防呆區 -->
+      <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+        {% if o.status == '待處理' %}
+          <span class="small text-muted"><i class="bi bi-unlock me-1"></i>尚未進入製作階段，可隨時取消訂單</span>
+          <form method="post" action="{{ url_for('customer_cancel_order', order_id=o.id) }}" onsubmit="return confirm('確定要取消訂單 {{ o.order_no }} 嗎？取消後將自動釋放預留原物料。');">
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+              <i class="bi bi-x-circle me-1"></i>取消此訂單
+            </button>
+          </form>
+        {% elif o.status in ['製作中', '待取貨'] %}
+          <span class="small" style="color: #8A6D9E;"><i class="bi bi-lock-fill me-1"></i>訂單已進入製作流程，已鎖定不可取消或修改</span>
+        {% else %}
+          <span class="small text-muted">訂單流程已結束</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bm-card p-5 text-center">
+    <i class="bi bi-receipt fs-1 d-block mb-3" style="color: #8A6D9E;"></i>
+    <h2 class="h5 fw-bold mb-2">尚無任何訂單紀錄</h2>
+    <p class="small text-muted mb-4">立即前往線上商城挑選喜歡的烘焙點心！</p>
+    <a href="{{ url_for('index') }}" class="btn btn-bm-primary px-4">前往選購</a>
+  </div>
+{% endif %}
+{% endblock %}

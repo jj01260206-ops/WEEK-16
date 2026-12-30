@@ -1,0 +1,749 @@
+/* ==========================================================================
+   BakeryMIS 質感紫色系全站樣式表（參考一之軒清新烘焙電商美學）
+   色票鎖定：
+   - 主色（深紫／葡萄紫）：#4A2C5E
+   - 輔色（煙燻紫／薰衣草灰）：#8A6D9E
+   - 背景色（極淺霧紫白）：#F7F5F9
+   - 卡片底色：#FFFFFF ＋ 細邊框 #E6E0EC
+   - 警示燈號：低庫存紅 #D64550 ／ 即期黃 #E5A93C ／ 正常綠 #3B8E6C
+   ========================================================================== */
+
+:root {
+  --bm-primary: #4A2C5E;
+  --bm-primary-hover: #3B224C;
+  --bm-secondary: #8A6D9E;
+  --bm-secondary-soft: #F1ECF6;
+  --bm-bg: #F7F5F9;
+  --bm-card: #FFFFFF;
+  --bm-border: #E6E0EC;
+  --bm-text: #2D2335;
+  --bm-muted: #6E6278;
+
+  --bm-danger: #D64550;
+  --bm-danger-soft: #FDECEF;
+  --bm-warning: #E5A93C;
+  --bm-warning-soft: #FDF6E7;
+  --bm-success: #3B8E6C;
+  --bm-success-soft: #EAF6F0;
+
+  --bm-radius: 14px;
+  --bm-shadow: 0 6px 20px rgba(74, 44, 94, 0.06);
+  --bm-shadow-hover: 0 12px 28px rgba(74, 44, 94, 0.12);
+}
+
+body {
+  background-color: var(--bm-bg);
+  color: var(--bm-text);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* 導覽列（簡潔清爽電商風格） */
+.bm-navbar {
+  background-color: var(--bm-primary);
+  box-shadow: 0 4px 16px rgba(74, 44, 94, 0.16);
+}
+
+.bm-navbar .navbar-brand {
+  color: #FFFFFF;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bm-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.bm-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 500;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.bm-navbar .nav-link:hover,
+.bm-navbar .nav-link.active {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.bm-cart-btn {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 0.38rem 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.bm-cart-btn:hover {
+  background-color: #FFFFFF;
+  color: var(--bm-primary);
+}
+
+.bm-cart-badge {
+  background-color: var(--bm-warning);
+  color: #2D2335;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+}
+
+/* 按鈕覆寫：質感深紫／煙燻紫 */
+.btn-bm-primary {
+  background-color: var(--bm-primary);
+  border-color: var(--bm-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.btn-bm-primary:hover,
+.btn-bm-primary:focus {
+  background-color: var(--bm-primary-hover);
+  border-color: var(--bm-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn-bm-secondary {
+  background-color: var(--bm-secondary);
+  border-color: var(--bm-secondary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.btn-bm-secondary:hover {
+  background-color: #745887;
+  border-color: #745887;
+  color: #FFFFFF;
+}
+
+.btn-bm-outline {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bm-border);
+  color: var(--bm-primary);
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.btn-bm-outline:hover {
+  background-color: var(--bm-secondary-soft);
+  border-color: var(--bm-secondary);
+  color: var(--bm-primary);
+}
+
+/* 卡片設計 */
+.bm-card {
+  background-color: var(--bm-card);
+  border: 1px solid var(--bm-border);
+  border-radius: var(--bm-radius);
+  box-shadow: var(--bm-shadow);
+}
+
+.bm-card-header {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--bm-border);
+  padding: 1rem 1.25rem;
+  border-top-left-radius: var(--bm-radius);
+  border-top-right-radius: var(--bm-radius);
+}
+
+/* 首頁主視覺 Hero Banner（仿一之軒清新質感） */
+.bm-hero {
+  background: linear-gradient(135deg, #4A2C5E 0%, #6A4982 55%, #8A6D9E 100%);
+  border-radius: 20px;
+  color: #FFFFFF;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 14px 36px rgba(74, 44, 94, 0.18);
+}
+
+.bm-hero-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+}
+
+/* 分類篩選膠囊 */
+.bm-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--bm-border);
+  background-color: #FFFFFF;
+  color: var(--bm-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.bm-cat-pill:hover {
+  border-color: var(--bm-secondary);
+  color: var(--bm-primary);
+  background-color: var(--bm-secondary-soft);
+}
+
+.bm-cat-pill.active {
+  background-color: var(--bm-primary);
+  border-color: var(--bm-primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(74, 44, 94, 0.22);
+}
+
+/* 商品卡片 */
+.bm-product-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bm-border);
+  border-radius: var(--bm-radius);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.bm-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bm-shadow-hover);
+}
+
+.bm-product-img-wrap {
+  background-color: #F3EEF8;
+  position: relative;
+  padding: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.bm-product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.bm-product-card:hover .bm-product-img-wrap img {
+  transform: scale(1.03);
+}
+
+.bm-price {
+  color: var(--bm-primary);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+/* 溫層與狀態徽章 */
+.badge-temp-room {
+  background-color: #F1ECF6;
+  color: #4A2C5E;
+  border: 1px solid #DDD2E8;
+}
+
+.badge-temp-chilled {
+  background-color: #EAF3FA;
+  color: #2B5E8C;
+  border: 1px solid #C8DFEF;
+}
+
+.badge-temp-frozen {
+  background-color: #EBF0FC;
+  color: #364B96;
+  border: 1px solid #CDD8F6;
+}
+
+/* 紅／黃／綠 警示燈號 */
+.bm-badge-danger {
+  background-color: var(--bm-danger-soft);
+  color: var(--bm-danger);
+  border: 1px solid rgba(214, 69, 80, 0.35);
+  font-weight: 600;
+}
+
+.bm-badge-warning {
+  background-color: var(--bm-warning-soft);
+  color: #9C6B10;
+  border: 1px solid rgba(229, 169, 60, 0.45);
+  font-weight: 600;
+}
+
+.bm-badge-success {
+  background-color: var(--bm-success-soft);
+  color: var(--bm-success);
+  border: 1px solid rgba(59, 142, 108, 0.35);
+  font-weight: 600;
+}
+
+.bm-badge-purple {
+  background-color: var(--bm-secondary-soft);
+  color: var(--bm-primary);
+  border: 1px solid #D9CDE6;
+  font-weight: 600;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.status-dot-danger { background-color: var(--bm-danger); }
+.status-dot-warning { background-color: var(--bm-warning); }
+.status-dot-success { background-color: var(--bm-success); }
+
+/* KPI 數據卡片 */
+.bm-kpi-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bm-border);
+  border-radius: var(--bm-radius);
+  padding: 1.2rem 1.35rem;
+  box-shadow: var(--bm-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.bm-kpi-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background-color: var(--bm-primary);
+}
+
+.bm-kpi-card.kpi-secondary::before { background-color: var(--bm-secondary); }
+.bm-kpi-card.kpi-danger::before { background-color: var(--bm-danger); }
+.bm-kpi-card.kpi-warning::before { background-color: var(--bm-warning); }
+.bm-kpi-card.kpi-success::before { background-color: var(--bm-success); }
+
+.bm-kpi-label {
+  font-size: 0.86rem;
+  color: var(--bm-muted);
+  font-weight: 600;
+}
+
+.bm-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--bm-primary);
+  line-height: 1.25;
+}
+
+/* 訂單步驟進度條 */
+.order-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+}
+
+.order-step {
+  flex: 1;
+  text-align: center;
+  padding: 0.42rem 0.4rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background-color: #F4F1F7;
+  color: #9A8FA6;
+  border: 1px solid var(--bm-border);
+}
+
+.order-step.done {
+  background-color: var(--bm-success-soft);
+  color: var(--bm-success);
+  border-color: rgba(59, 142, 108, 0.35);
+}
+
+.order-step.current {
+  background-color: var(--bm-primary);
+  color: #FFFFFF;
+  border-color: var(--bm-primary);
+}
+
+/* 表格細節 */
+.table-bm thead th {
+  background-color: #F4EFF8;
+  color: var(--bm-primary);
+  font-weight: 700;
+  border-bottom: 1px solid var(--bm-border);
+  white-space: nowrap;
+}
+
+.table-bm td {
+  vertical-align: middle;
+  border-color: #EFEAF4;
+}
+
+/* 頁籤 Tabs */
+.bm-tabs .nav-link {
+  color: var(--bm-muted);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.55rem 1.05rem;
+}
+
+.bm-tabs .nav-link.active {
+  background-color: var(--bm-primary);
+  color: #FFFFFF;
+}
+
+/* 頁尾 */
+.bm-footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--bm-border);
+  color: var(--bm-muted);
+  font-size: 0.88rem;
+}
+
+/* 登入頁示範帳號快捷按鈕 */
+.demo-account-btn {
+  border: 1px solid var(--bm-border);
+  background-color: #FBF9FD;
+  color: var(--bm-text);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  transition: all 0.16s ease;
+  width: 100%;
+}
+
+.demo-account-btn:hover {
+  border-color: var(--bm-primary);
+  background-color: var(--bm-secondary-soft);
+}
+
+
+/* ==========================================================================
+   一之軒電商骨架 × 質感紫升級樣式
+   ========================================================================== */
+:root {
+  --bm-nav-bg: #F3EEF8;
+}
+
+/* 1. 頂部公告條 */
+.bm-announcement {
+  background-color: var(--bm-nav-bg);
+  color: var(--bm-primary);
+  border-bottom: 1px solid var(--bm-border);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+}
+
+/* 2. 中層品牌 Logo ＋ 右上 3 圖示 */
+.bm-header-main {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--bm-border);
+}
+
+.bm-brand-logo {
+  color: var(--bm-primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.bm-brand-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--bm-primary), var(--bm-secondary));
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(74, 44, 94, 0.22);
+}
+
+.bm-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--bm-border);
+  background-color: #FFFFFF;
+  color: var(--bm-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.bm-icon-btn:hover {
+  background-color: var(--bm-nav-bg);
+  border-color: var(--bm-secondary);
+  color: var(--bm-primary);
+}
+
+.bm-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background-color: var(--bm-warning);
+  color: #2D2335;
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 0 4px;
+}
+
+/* 3. 單行分類導覽列 */
+.bm-cat-nav {
+  background-color: var(--bm-nav-bg);
+  border-bottom: 1px solid var(--bm-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.bm-cat-nav-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.5rem 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bm-cat-nav-list::-webkit-scrollbar {
+  display: none;
+}
+
+.bm-cat-nav-link {
+  color: var(--bm-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.bm-cat-nav-link:hover,
+.bm-cat-nav-link.active {
+  background-color: var(--bm-primary);
+  color: #FFFFFF;
+}
+
+/* 4. 全幅主視覺輪播 Banner */
+.bm-hero-carousel {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--bm-shadow);
+  border: 1px solid var(--bm-border);
+}
+
+.bm-carousel-slide {
+  min-height: 340px;
+  color: #FFFFFF;
+  position: relative;
+}
+
+.bm-carousel-slide-1 {
+  background: linear-gradient(125deg, #4A2C5E 0%, #714F8A 55%, #8A6D9E 100%);
+}
+
+.bm-carousel-slide-2 {
+  background: linear-gradient(125deg, #3B224C 0%, #5D3C76 55%, #9B7EB0 100%);
+}
+
+.bm-carousel-slide-3 {
+  background: linear-gradient(125deg, #4A2C5E 0%, #6A5380 50%, #3B8E6C 100%);
+}
+
+.bm-hero-carousel .carousel-indicators [data-bs-target] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin: 0 5px;
+}
+
+/* 5. 6 欄橫向分類捷徑 */
+.bm-shortcut-card {
+  display: block;
+  background: #FFFFFF;
+  border: 1px solid var(--bm-border);
+  border-radius: 16px;
+  padding: 0.85rem 0.65rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--bm-text);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.bm-shortcut-card:hover,
+.bm-shortcut-card.active {
+  transform: translateY(-4px);
+  box-shadow: var(--bm-shadow-hover);
+  border-color: var(--bm-secondary);
+}
+
+.bm-shortcut-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 0.65rem;
+  border-radius: 12px;
+  background-color: var(--bm-nav-bg);
+  overflow: hidden;
+  padding: 0;
+}
+
+.bm-shortcut-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bm-shortcut-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--bm-primary);
+}
+
+.bm-shortcut-en {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--bm-secondary);
+  text-transform: uppercase;
+}
+
+/* 6. 促銷／活動輪播卡片與收藏愛心 */
+.bm-fav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--bm-border);
+  color: var(--bm-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.bm-fav-btn:hover,
+.bm-fav-btn.is-fav {
+  color: var(--bm-danger);
+  border-color: var(--bm-danger);
+  background: #FFFFFF;
+}
+
+/* 7. 浮動元件：左下客服氣球 & 右下回到頂部 */
+.bm-cs-fab {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 1050;
+  background: linear-gradient(135deg, var(--bm-primary), var(--bm-secondary));
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 0.72rem 1.15rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(74, 44, 94, 0.28);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: transform 0.2s ease;
+}
+
+.bm-cs-fab:hover {
+  transform: translateY(-2px);
+  color: #FFFFFF;
+}
+
+.bm-cs-panel {
+  position: fixed;
+  left: 22px;
+  bottom: 78px;
+  width: 310px;
+  max-width: calc(100vw - 44px);
+  background: #FFFFFF;
+  border: 1px solid var(--bm-border);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(74, 44, 94, 0.2);
+  z-index: 1051;
+  overflow: hidden;
+  display: none;
+}
+
+.bm-cs-panel.open {
+  display: block;
+}
+
+.bm-top-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1050;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--bm-primary);
+  border: 1px solid var(--bm-border);
+  box-shadow: 0 6px 18px rgba(74, 44, 94, 0.16);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  transition: all 0.2s ease;
+}
+
+.bm-top-fab.show {
+  display: inline-flex;
+}
+
+.bm-top-fab:hover {
+  background: var(--bm-primary);
+  color: #FFFFFF;
+}

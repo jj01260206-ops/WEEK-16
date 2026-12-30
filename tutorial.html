@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BakeryMIS 系統實作互動教學指南</title>
+  <style>
+    :root {
+      --primary: #4A2C5E;
+      --primary-hover: #3B224C;
+      --secondary: #8A6D9E;
+      --soft: #F1ECF6;
+      --bg: #F7F5F9;
+      --card: #FFFFFF;
+      --border: #E6E0EC;
+      --text: #2D2335;
+      --muted: #6E6278;
+      --danger: #D64550;
+      --warning: #E5A93C;
+      --success: #3B8E6C;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+
+    /* 頂部主視覺 */
+    .hero {
+      background: linear-gradient(135deg, #4A2C5E 0%, #6A4982 55%, #8A6D9E 100%);
+      color: #FFFFFF;
+      padding: 2.8rem 1.5rem 2.4rem;
+      box-shadow: 0 8px 28px rgba(74, 44, 94, 0.18);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 0.25rem 0.9rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      opacity: 0.9;
+      max-width: 720px;
+    }
+
+    /* 進度條與步驟頁籤 */
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 245, 249, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 0;
+    }
+
+    .tabs-list {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--secondary);
+      color: var(--primary);
+      background: var(--soft);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(74, 44, 94, 0.22);
+    }
+
+    /* 內容區卡片 */
+    main {
+      padding: 2rem 0 4rem;
+    }
+
+    .step-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 6px 20px rgba(74, 44, 94, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      color: var(--primary);
+      font-size: 1.38rem;
+    }
+
+    h3 {
+      margin: 1rem 0 0.5rem;
+      color: var(--primary);
+      font-size: 1.08rem;
+    }
+
+    /* 色票卡片 */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .swatch:hover { transform: translateY(-2px); }
+
+    .swatch-color {
+      height: 62px;
+    }
+
+    .swatch-info {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .swatch-code {
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 摺疊區塊 Accordion */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .accordion-header {
+      width: 100%;
+      background: #FBF9FD;
+      border: none;
+      padding: 0.95rem 1.15rem;
+      text-align: left;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.96rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .accordion-header:hover {
+      background: var(--soft);
+    }
+
+    .accordion-icon {
+      transition: transform 0.2s ease;
+      font-size: 1.1rem;
+    }
+
+    .accordion-item.open .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 1rem 1.15rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .accordion-item.open .accordion-body {
+      display: block;
+    }
+
+    /* 程式碼與目錄區塊 */
+    pre {
+      background: #271C30;
+      color: #F4EFF8;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+    }
+
+    code {
+      background: var(--soft);
+      color: var(--primary);
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* 表格 */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+    }
+
+    th {
+      background: #F4EFF8;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-purple { background: var(--soft); color: var(--primary); }
+    .badge-red { background: #FDECEF; color: var(--danger); }
+    .badge-yellow { background: #FDF6E7; color: #9C6B10; }
+    .badge-green { background: #EAF6F0; color: var(--success); }
+
+    /* 驗收檢核表 */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-item:hover { background: #FBF9FD; }
+    .check-item input { margin-top: 0.28rem; accent-color: var(--primary); width: 17px; height: 17px; }
+    .check-item.checked { background: #EAF6F0; border-color: rgba(59, 142, 108, 0.35); }
+    .check-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #FFFFFF; color: var(--primary); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--soft); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(74, 44, 94, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      font-size: 0.88rem;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-tag">BAKERYMIS · 互動式系統製作教學</div>
+      <h1>紫韻烘焙 BakeryMIS 完整實作手冊</h1>
+      <p>專為大學「系統應用管理」期末專題打造的單頁互動教學：涵蓋質感紫設計規範、SQLite3 高重疊原料資料庫、4 種角色嚴格權限控管與 Windows 一鍵執行腳本。</p>
+    </div>
+  </header>
+
+  <!-- 步驟頁籤列 -->
+  <nav class="tabs-bar">
+    <div class="container">
+      <div class="tabs-list" role="tablist">
+        <button class="tab-btn active" data-step="0">1. 系統總覽與配色</button>
+        <button class="tab-btn" data-step="1">2. 專案結構與環境</button>
+        <button class="tab-btn" data-step="2">3. SQLite3 資料庫設計</button>
+        <button class="tab-btn" data-step="3">4. 4 角色權限與路由</button>
+        <button class="tab-btn" data-step="4">5. 一鍵啟動與驗收檢核</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- STEP 1 -->
+    <section class="step-panel active" id="step-0">
+      <div class="card">
+        <h2>Step 1：系統藍圖與質感紫色系規範</h2>
+        <p>本系統採「前／後台清楚分流」架構：前台仿造<strong>一之軒</strong>清新電商風格讓顧客選購，後台則區分為店員作業台、主管原物料與門市運作中心、老闆營運決策 Dashboard。</p>
+
+        <h3>質感紫鎖定色票（點擊色塊可複製 HEX 色碼）</h3>
+        <div class="palette-grid">
+          <div class="swatch" data-copy="#4A2C5E">
+            <div class="swatch-color" style="background: #4A2C5E;"></div>
+            <div class="swatch-info"><div class="swatch-code">#4A2C5E</div>深紫主色（導覽列／主按鈕）</div>
+          </div>
+          <div class="swatch" data-copy="#8A6D9E">
+            <div class="swatch-color" style="background: #8A6D9E;"></div>
+            <div class="swatch-info"><div class="swatch-code">#8A6D9E</div>煙燻紫輔色（標籤／圖表）</div>
+          </div>
+          <div class="swatch" data-copy="#F7F5F9">
+            <div class="swatch-color" style="background: #F7F5F9; border-bottom: 1px solid #E6E0EC;"></div>
+            <div class="swatch-info"><div class="swatch-code">#F7F5F9</div>極淺霧紫白（全站底色）</div>
+          </div>
+          <div class="swatch" data-copy="#D64550">
+            <div class="swatch-color" style="background: #D64550;"></div>
+            <div class="swatch-info"><div class="swatch-code">#D64550</div>紅燈警示（低庫存／過期）</div>
+          </div>
+          <div class="swatch" data-copy="#E5A93C">
+            <div class="swatch-color" style="background: #E5A93C;"></div>
+            <div class="swatch-info"><div class="swatch-code">#E5A93C</div>黃燈警示（7 天內即期）</div>
+          </div>
+          <div class="swatch" data-copy="#3B8E6C">
+            <div class="swatch-color" style="background: #3B8E6C;"></div>
+            <div class="swatch-info"><div class="swatch-code">#3B8E6C</div>綠燈狀態（正常／完成）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>為什麼選用 Python Flask + SQLite3？</h3>
+        <div class="accordion-item open">
+          <button class="accordion-header" type="button"><span>1. 單檔免安裝資料庫，老師解壓縮即跑</span><span class="accordion-icon">▾</span></button>
+          <div class="accordion-body">SQLite3 內建於 Python 標準函式庫中，不需要額外安裝 MySQL 或設定資料庫帳密。啟動 <code>app.py</code> 時會自動產生 <code>bakery.db</code> 並灌入完整示範資料。</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" type="button"><span>2. 輕量、好維護、方便課堂口試講解</span><span class="accordion-icon">▾</span></button>
+          <div class="accordion-body">後端僅由 <code>database.py</code> 與 <code>app.py</code> 兩個核心檔案構成，搭配 Bootstrap 5 與 Chart.js，程式碼脈絡一眼就能向評審老師解釋清楚。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-panel" id="step-1">
+      <div class="card">
+        <h2>Step 2：建立環境與專案資料夾結構</h2>
+        <p>安裝 Python 3.10+（務必勾選 <code>Add python.exe to PATH</code>）後，系統依功能模組規劃出清晰的專案樹狀結構：</p>
+        <pre><code>系統應用/
+├── app.py                     # Flask 主程式（4 角色 RBAC、前台與後台路由）
+├── database.py                # SQLite3 自動建表、種子資料、配方自動扣料引擎
+├── bakery.db                  # 啟動後自動產生之 SQLite3 資料庫
+├── requirements.txt           # Flask &amp; Werkzeug 套件清單
+├── run.bat                    # Windows 中文路徑安全一鍵啟動腳本
+├── tutorial.html              # 本互動教學網頁
+├── docs/
+│   ├── 系統規劃書_SPEC.md       # 系統規格與欄位字典
+│   └── 完整製作教學文件.md       # 白話製作步驟文件
+├── static/
+│   ├── css/style.css          # 質感紫色系樣式表
+│   ├── js/main.js             # 示範帳號帶入與表格篩選
+│   └── images/*.svg           # 8 款商品與 Banner 向量圖（100% 離線不破圖）
+└── templates/                 # 前台商城、購物車、訂單與三種後台介面</code></pre>
+
+        <div class="accordion-item open">
+          <button class="accordion-header" type="button"><span>套件安裝指令說明（requirements.txt）</span><span class="accordion-icon">▾</span></button>
+          <div class="accordion-body">
+            若想手動安裝環境，於專案目錄開啟終端機執行：
+            <pre><code>python -m pip install -r requirements.txt
+python app.py</code></pre>
+            或者直接雙擊 <code>run.bat</code>，腳本會自動完成偵測、安裝並開啟瀏覽器。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-panel" id="step-2">
+      <div class="card">
+        <h2>Step 3：高重疊原物料與 SQLite3 資料表關聯</h2>
+        <p>我們設計了 <strong>8 樣核心原物料</strong>（低筋麵粉、高筋麵粉、無鹽奶油、雞蛋、細砂糖、鮮奶、動物性鮮奶油、可可粉），並透過 <code>recipes</code> 中介表關聯至 8 款涵蓋四大分類的商品。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>資料表名稱</th><th>用途說明</th><th>關鍵欄位</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>users</code></td><td>四種角色帳號管理</td><td><code>username</code>, <code>password_hash</code>, <code>role</code>, <code>is_active</code></td></tr>
+              <tr><td><code>ingredients</code></td><td>核心原物料與溫層效期</td><td><code>name</code>, <code>temp_zone</code>, <code>stock</code>, <code>safety_stock</code>, <code>expiry_date</code></td></tr>
+              <tr><td><code>products</code></td><td>前台販售烘焙商品</td><td><code>name</code>, <code>category</code>, <code>price</code>, <code>temp_zone</code>, <code>is_active</code></td></tr>
+              <tr><td><code>recipes</code></td><td>商品配方耗料對照</td><td><code>product_id</code>, <code>ingredient_id</code>, <code>quantity_needed</code></td></tr>
+              <tr><td><code>orders</code> / <code>order_items</code></td><td>訂單主表與品項明細</td><td><code>order_no</code>, <code>status</code>, <code>needs_approval</code>, <code>is_approved</code></td></tr>
+              <tr><td><code>inventory_logs</code></td><td>進貨／扣料／報廢流水帳</td><td><code>ingredient_id</code>, <code>change_amount</code>, <code>log_type</code>, <code>reason</code></td></tr>
+              <tr><td><code>audit_logs</code></td><td>系統關鍵操作稽核紀錄</td><td><code>username</code>, <code>role</code>, <code>action</code>, <code>target</code>, <code>detail</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="accordion-item open" style="margin-top: 1rem;">
+          <button class="accordion-header" type="button"><span>核心亮點：配方自動扣庫存與取消回補防呆</span><span class="accordion-icon">▾</span></button>
+          <div class="accordion-body">
+            <ul>
+              <li><strong>下單檢核</strong>：顧客按下結帳時，<code>check_and_deduct_ingredients()</code> 先彙總所有商品所需原料，若任一項庫存不足立刻阻擋並提示缺料清單。</li>
+              <li><strong>自動回補</strong>：若顧客取消「待處理」訂單或主管強制取消，<code>restore_order_ingredients()</code> 自動把原料加回庫存並寫入 <code>取消訂單回補</code> 紀錄。</li>
+              <li><strong>動態效期預警</strong>：種子資料以系統當日動態計算 <code>expiry_date</code>，確保老師任何一天執行都能看到黃燈即期警示。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step-panel" id="step-3">
+      <div class="card">
+        <h2>Step 4：4 種角色權限矩陣與後端嚴格防護</h2>
+        <p>系統採用自訂裝飾器 <code>@roles_required(...)</code> 保護每條後台路由。未授權角色強制回傳 <strong>HTTP 403</strong> 並寫入 <code>audit_logs</code>。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>角色</th><th>預設帳密</th><th>登入首頁</th><th>核心權限與限制</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-purple">顧客 customer</span></td>
+                <td><code>user / user123</code></td>
+                <td><code>/</code></td>
+                <td>瀏覽購物、結帳扣料、取消「待處理」訂單；<strong>禁止進入任何後台</strong>。</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-purple">店員 staff</span></td>
+                <td><code>staff / staff123</code></td>
+                <td><code>/staff</code></td>
+                <td>訂單狀態流轉、查看今日總備料表、登記現場銷售與領料；<strong>看不到營收報表與帳號管理</strong>。</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-yellow">主管 manager</span></td>
+                <td><code>manager / manager123</code></td>
+                <td><code>/manager</code></td>
+                <td>含店員功能＋原物料 CRUD、溫層管理、紅黃燈警示、進貨報廢、上下架、核准大額訂單與強制取消。</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">老闆 admin</span></td>
+                <td><code>admin / admin123</code></td>
+                <td><code>/admin</code></td>
+                <td>最高權限：今日／本月營收 KPI、Chart.js 三大圖表、員工帳號新增與啟停、稽核 Audit Log。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="accordion-item" style="margin-top: 1rem;">
+          <button class="accordion-header" type="button"><span>查看後端越權攔截裝飾器核心寫法</span><span class="accordion-icon">▾</span></button>
+          <div class="accordion-body">
+            <pre><code>def roles_required(*allowed_roles):
+    def decorator(view):
+        @wraps(view)
+        def wrapped_view(*args, **kwargs):
+            if g.user is None:
+                return redirect(url_for("login", next=request.path))
+            if g.user["role"] not in allowed_roles:
+                log_audit(conn, g.user, "越權存取攔截", request.path, "角色權限不足")
+                return render_template("error.html", code=403, ...), 403
+            return view(*args, **kwargs)
+        return wrapped_view
+    return decorator</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step-panel" id="step-4">
+      <div class="card">
+        <h2>Step 5：Windows 一鍵啟動與期末展示驗收清單</h2>
+        <p>雙擊專案根目錄的 <code>run.bat</code>，系統會自動切換至中文路徑、設定 UTF-8 編碼、檢查套件並開啟 <code>http://127.0.0.1:5000</code>。</p>
+
+        <h3>互動驗收檢核表（上台前逐項勾選確認）</h3>
+        <div id="checklist">
+          <label class="check-item"><input type="checkbox"><span><strong>一鍵啟動測試</strong>：雙擊 <code>run.bat</code> 成功自動建立 <code>bakery.db</code> 並開啟首頁。</span></label>
+          <label class="check-item"><input type="checkbox"><span><strong>顧客前台流程</strong>：登入 <code>user / user123</code>，加入購物車、觀察配方庫存檢核、完成模擬結帳並測試取消「待處理」訂單。</span></label>
+          <label class="check-item"><input type="checkbox"><span><strong>嚴格越權驗證</strong>：以顧客身分直接瀏覽 <code>/admin</code> 或 <code>/manager</code>，確認畫面回傳 403 攔截頁。</span></label>
+          <label class="check-item"><input type="checkbox"><span><strong>店員備料與扣庫存</strong>：登入 <code>staff / staff123</code>，檢視今日總備料表自動加總、推進訂單狀態，並測試現場銷售與領料防呆。</span></label>
+          <label class="check-item"><input type="checkbox"><span><strong>主管紅黃燈與核准</strong>：登入 <code>manager / manager123</code>，確認低庫存紅燈與即期黃燈、測試進貨補庫存、報廢（必填原因）及核准大額訂單。</span></label>
+          <label class="check-item"><input type="checkbox"><span><strong>老闆圖表與稽核</strong>：登入 <code>admin / admin123</code>，檢視營收 KPI、熱銷長條圖與溫層圓餅圖、新增／停用員工帳號並查閱 Audit Log。</span></label>
+        </div>
+        <div id="checkProgress" style="margin-top: 0.75rem; font-weight: 700; color: var(--primary);">完成進度：0 / 6</div>
+      </div>
+    </section>
+
+    <!-- 底部上一步／下一步按鈕 -->
+    <div class="step-nav">
+      <button class="btn btn-outline" id="prevBtn" type="button">← 上一步</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">下一步 →</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">已複製色碼！</div>
+
+  <script>
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".step-panel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    let currentStep = 0;
+
+    function showStep(idx) {
+      currentStep = Math.max(0, Math.min(panels.length - 1, idx));
+      tabBtns.forEach((b, i) => b.classList.toggle("active", i === currentStep));
+      panels.forEach((p, i) => p.classList.toggle("active", i === currentStep));
+      prevBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
+      nextBtn.style.visibility = currentStep === panels.length - 1 ? "hidden" : "visible";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => showStep(Number(btn.dataset.step)));
+    });
+    prevBtn.addEventListener("click", () => showStep(currentStep - 1));
+    nextBtn.addEventListener("click", () => showStep(currentStep + 1));
+    showStep(0);
+
+    // 摺疊區塊切換
+    document.querySelectorAll(".accordion-header").forEach((header) => {
+      header.addEventListener("click", () => {
+        header.parentElement.classList.toggle("open");
+      });
+    });
+
+    // 色票複製
+    const toast = document.getElementById("toast");
+    document.querySelectorAll(".swatch").forEach((el) => {
+      el.addEventListener("click", () => {
+        const hex = el.dataset.copy;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(hex).catch(() => {});
+        }
+        toast.textContent = "已複製色碼：" + hex;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1800);
+      });
+    });
+
+    // 互動驗收檢核表
+    const checkboxes = document.querySelectorAll("#checklist input[type='checkbox']");
+    const progressEl = document.getElementById("checkProgress");
+    function updateProgress() {
+      let done = 0;
+      checkboxes.forEach((cb) => {
+        cb.closest(".check-item").classList.toggle("checked", cb.checked);
+        if (cb.checked) done++;
+      });
+      progressEl.textContent = `完成進度：${done} / ${checkboxes.length}` + (done === checkboxes.length ? "（全數通過，準備上台簡報！）" : "");
+    }
+    checkboxes.forEach((cb) => cb.addEventListener("change", updateProgress));
+  </script>
+</body>
+</html>

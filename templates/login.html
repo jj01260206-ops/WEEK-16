@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}會員與員工登入｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+  <div class="col-md-10 col-lg-8">
+    <div class="row g-4 align-items-stretch">
+      <!-- 登入表單 -->
+      <div class="col-md-6">
+        <div class="bm-card p-4 h-100">
+          <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width: 54px; height: 54px; background: #F1ECF6; color: #4A2C5E;">
+              <i class="bi bi-shield-lock fs-3"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;">登入 BakeryMIS</h1>
+            <p class="small text-muted mb-0">系統將依您的角色自動導向專屬介面</p>
+          </div>
+
+          <form method="post" action="{{ url_for('login') }}">
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <div class="mb-3">
+              <label for="loginUsername" class="form-label small fw-semibold">帳號</label>
+              <input type="text" id="loginUsername" name="username" class="form-control" placeholder="請輸入帳號" required autofocus>
+            </div>
+            <div class="mb-4">
+              <label for="loginPassword" class="form-label small fw-semibold">密碼</label>
+              <input type="password" id="loginPassword" name="password" class="form-control" placeholder="請輸入密碼" required>
+            </div>
+            <button type="submit" class="btn btn-bm-primary w-100 py-2 mb-3">
+              <i class="bi bi-box-arrow-in-right me-1"></i>立即登入
+            </button>
+          </form>
+
+          <div class="text-center small text-muted">
+            還沒有顧客帳號嗎？<a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none" style="color: #4A2C5E;">免費註冊會員</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 種角色示範帳號快捷區（方便老師與同學測試） -->
+      <div class="col-md-6">
+        <div class="bm-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-2">DEMO ACCOUNTS</span>
+            <h2 class="h5 fw-bold mb-2" style="color: #4A2C5E;">4 種角色一鍵填入測試</h2>
+            <p class="small text-muted mb-3">點擊下方任一角色卡片即可自動填入帳密，體驗不同權限與越權防護：</p>
+
+            <div class="d-grid gap-2">
+              <button type="button" class="demo-account-btn" data-demo-user="user" data-demo-pass="user123">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong style="color: #4A2C5E;"><i class="bi bi-bag me-1"></i>顧客（customer）</strong>
+                  <code class="small">user / user123</code>
+                </div>
+                <div class="small text-muted">前台購物、結帳扣庫存、查詢／取消待處理訂單</div>
+              </button>
+
+              <button type="button" class="demo-account-btn" data-demo-user="staff" data-demo-pass="staff123">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong style="color: #4A2C5E;"><i class="bi bi-clipboard2-check me-1"></i>店員（staff）</strong>
+                  <code class="small">staff / staff123</code>
+                </div>
+                <div class="small text-muted">訂單狀態流轉、今日總備料表、現場銷售與領料</div>
+              </button>
+
+              <button type="button" class="demo-account-btn" data-demo-user="manager" data-demo-pass="manager123">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong style="color: #4A2C5E;"><i class="bi bi-box-seam me-1"></i>主管（manager）</strong>
+                  <code class="small">manager / manager123</code>
+                </div>
+                <div class="small text-muted">原物料 CRUD、溫層紅黃警示、進貨報廢、核准大額訂單</div>
+              </button>
+
+              <button type="button" class="demo-account-btn" data-demo-user="admin" data-demo-pass="admin123">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong style="color: #4A2C5E;"><i class="bi bi-graph-up-arrow me-1"></i>老闆（admin）</strong>
+                  <code class="small">admin / admin123</code>
+                </div>
+                <div class="small text-muted">全店營收圖表 Dashboard、員工帳號管理、Audit Log</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="small text-muted mt-3 pt-2 border-top">
+            <i class="bi bi-shield-exclamation me-1" style="color: #D64550;"></i>
+            後端具備嚴格 RBAC 防護，低權限角色若直接輸入 <code>/admin</code> 或 <code>/manager</code> 網址將回傳 403 攔截頁。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

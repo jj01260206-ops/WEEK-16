@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}會員中心｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<!-- 會員總覽標頭卡片 -->
+<div class="bm-card p-4 mb-4" style="background: linear-gradient(125deg, #4A2C5E 0%, #714F8A 100%); color: #FFFFFF;">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="badge rounded-pill px-3 py-2" style="background: #E5A93C; color: #2D2335;">
+          <i class="bi bi-award-fill me-1"></i>{{ current_user.member_level|default('紫韻銀卡') }}
+        </span>
+        <span class="badge rounded-pill bg-light text-dark px-3 py-2">
+          <i class="bi bi-person-badge me-1"></i>{{ role_labels[current_user.role] }}
+        </span>
+        {% if is_birthday_month %}
+        <span class="badge rounded-pill px-3 py-2" style="background: #D64550; color: #FFFFFF;">
+          <i class="bi bi-cake2-fill me-1"></i>{{ current_month }} 月壽星專屬禮遇！
+        </span>
+        {% endif %}
+      </div>
+      <h1 class="h4 fw-bold mb-1">{{ current_user.full_name }}（{{ current_user.username }}）</h1>
+      <p class="small opacity-75 mb-0">
+        {% if is_birthday_month %}
+          本月是您的生日月份！下單消費享點數回饋與專屬祝福，歡迎選購慶生蛋糕。
+        {% else %}
+          您的生日月份設定為 {{ current_user.birthday_month|default(12) }} 月 · 消費滿 NT$ 30 累積 1 點，結帳可 1 點折抵 NT$ 1。
+        {% endif %}
+      </p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <div class="p-3 rounded-3 d-inline-block text-start" style="background: rgba(255, 255, 255, 0.14); min-width: 190px;">
+        <div class="small opacity-75">目前可用會員點數</div>
+        <div class="fs-2 fw-bold">{{ current_user.points|default(0) }} <span class="fs-6 fw-normal">點</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分頁導覽 -->
+<ul class="nav nav-pills gap-2 mb-4" id="memberTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="orders-tab" data-bs-toggle="pill" data-bs-target="#orders" type="button" role="tab">
+      <i class="bi bi-receipt me-1"></i>歷史訂單（{{ orders|length }}）
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="favorites-tab" data-bs-toggle="pill" data-bs-target="#favorites" type="button" role="tab">
+      <i class="bi bi-heart me-1"></i>收藏清單（{{ favorites|length }}）
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile" type="button" role="tab">
+      <i class="bi bi-person-gear me-1"></i>資料與密碼修改
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- 1. 歷史訂單（「再買一次」與「待處理取消」） -->
+  <div class="tab-pane fade show active" id="orders" role="tabpanel">
+    {% if orders %}
+      <div class="d-grid gap-3">
+        {% for order in orders %}
+        <div class="bm-card overflow-hidden">
+          <div class="bm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span class="fw-bold me-2" style="color: #4A2C5E;">{{ order.order_no }}</span>
+              <span class="small text-muted">{{ order.created_at }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge {% if order.status == '已完成' %}bm-badge-success{% elif order.status == '已取消' %}bm-badge-danger{% elif order.status == '待取貨' %}bm-badge-purple{% else %}bm-badge-warning{% endif %}">
+                {{ order.status }}
+              </span>
+              {% if order.needs_approval and not order.is_approved and order.status != '已取消' %}
+                <span class="badge bm-badge-warning">大額待核准</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="p-3 p-md-4">
+            <div class="row g-3 align-items-center">
+              <div class="col-lg-8">
+                <ul class="list-unstyled mb-2 small">
+                  {% for item in order['items'] %}
+                  <li class="d-flex justify-content-between py-1 border-bottom border-light">
+                    <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                    <span class="fw-semibold">NT$ {{ "{:,}".format(item.subtotal) }}</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+                <div class="small text-muted">
+                  取貨人：{{ order.customer_name }}（{{ order.phone }}）· {{ order.pickup_type }}
+                  {% if order.points_used and order.points_used > 0 %}
+                    · <span class="text-success">點數折抵 NT$ {{ order.points_used }}</span>
+                  {% endif %}
+                  {% if order.note %} · 備註：{{ order.note }}{% endif %}
+                </div>
+              </div>
+              <div class="col-lg-4 text-lg-end">
+                <div class="small text-muted">實付金額</div>
+                <div class="fs-4 fw-bold mb-2" style="color: #4A2C5E;">NT$ {{ "{:,}".format(order.total_amount) }}</div>
+                <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                  <form method="post" action="{{ url_for('reorder', order_id=order.id) }}">
+                    <button type="submit" class="btn btn-bm-primary btn-sm">
+                      <i class="bi bi-arrow-repeat me-1"></i>再買一次
+                    </button>
+                  </form>
+                  {% if order.status == '待處理' %}
+                  <form method="post" action="{{ url_for('customer_cancel_order', order_id=order.id) }}" onsubmit="return confirm('確定取消訂單 {{ order.order_no }}？已扣除之原物料與點數將自動回補。');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                      <i class="bi bi-x-circle me-1"></i>待處理取消
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bm-card p-5 text-center text-muted">
+        <i class="bi bi-receipt fs-1 mb-2 d-block" style="color: #8A6D9E;"></i>
+        <p class="mb-2">目前還沒有任何訂單紀錄。</p>
+        <a href="{{ url_for('index') }}" class="btn btn-bm-primary btn-sm">前往選購點心</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 2. 收藏清單 -->
+  <div class="tab-pane fade" id="favorites" role="tabpanel">
+    {% if favorites %}
+      <div class="row g-3">
+        {% for p in favorites %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="bm-product-card">
+            <div class="bm-product-img-wrap">
+              <img src="{{ p.image_url }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="{{ p.name }}">
+              <span class="badge position-absolute top-0 start-0 m-2 {% if p.temp_zone == '常溫' %}badge-temp-room{% elif p.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">{{ p.temp_zone }}</span>
+              <form method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}" class="position-absolute top-0 end-0 m-2">
+                <button type="submit" class="bm-fav-btn is-fav" title="取消收藏"><i class="bi bi-heart-fill"></i></button>
+              </form>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <h3 class="h6 fw-bold mb-1">{{ p.name }}</h3>
+              <div class="bm-price mb-3">NT$ {{ "{:,}".format(p.price) }}</div>
+              <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}" class="mt-auto">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-bm-primary btn-sm w-100" {% if p.max_qty <= 0 %}disabled{% endif %}>
+                  <i class="bi bi-cart-plus me-1"></i>加入購物車
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bm-card p-5 text-center text-muted">
+        <i class="bi bi-heart fs-1 mb-2 d-block" style="color: #8A6D9E;"></i>
+        <p class="mb-2">尚未收藏任何商品，快去首頁點擊愛心收藏吧！</p>
+        <a href="{{ url_for('index') }}" class="btn btn-bm-outline btn-sm">瀏覽烘焙商品</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 3. 基本資料與密碼修改 -->
+  <div class="tab-pane fade" id="profile" role="tabpanel">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="bm-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3" style="color: #4A2C5E;"><i class="bi bi-person-lines-fill me-2"></i>修改會員資料</h2>
+          <form method="post" action="{{ url_for('update_member_profile') }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">姓名 / 暱稱</label>
+              <input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">聯絡電話</label>
+              <input type="text" name="phone" class="form-control" value="{{ current_user.phone|default('') }}" placeholder="例：0912-345-678">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">電子信箱</label>
+              <input type="email" name="email" class="form-control" value="{{ current_user.email|default('') }}" placeholder="name@example.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">生日月份（生日當月享專屬提示）</label>
+              <select name="birthday_month" class="form-select">
+                {% for m in range(1, 13) %}
+                <option value="{{ m }}" {% if (current_user.birthday_month|default(12)) == m %}selected{% endif %}>{{ m }} 月</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-bm-primary">儲存個人資料</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bm-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3" style="color: #4A2C5E;"><i class="bi bi-key-fill me-2"></i>變更登入密碼</h2>
+          <form method="post" action="{{ url_for('update_member_password') }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">目前密碼</label>
+              <input type="password" name="current_password" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">新密碼（至少 6 碼）</label>
+              <input type="password" name="new_password" class="form-control" minlength="6" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">確認新密碼</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-bm-secondary">更新密碼</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // 支援網址 #orders / #favorites / #profile 直接切換頁籤
+  document.addEventListener("DOMContentLoaded", function () {
+    const hash = window.location.hash;
+    if (hash) {
+      const trigger = document.querySelector(`[data-bs-target="${hash}"]`);
+      if (trigger && typeof bootstrap !== "undefined") {
+        bootstrap.Tab.getOrCreateInstance(trigger).show();
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" rx="18" fill="#F5F0FA"/>
+  <ellipse cx="160" cy="194" rx="94" ry="15" fill="#E6E0EC"/>
+  <rect x="88" y="100" width="144" height="86" rx="18" fill="#5D3A32"/>
+  <path d="M88 118 Q106 138 124 118 Q142 142 160 116 Q178 140 196 118 Q214 134 232 116 L232 102 Q232 90 218 90 L102 90 Q88 90 88 102 Z" fill="#3C231E"/>
+  <circle cx="128" cy="86" r="11" fill="#FFFDF9"/>
+  <circle cx="160" cy="80" r="13" fill="#FFFDF9"/>
+  <circle cx="192" cy="86" r="11" fill="#FFFDF9"/>
+  <circle cx="160" cy="74" r="6" fill="#8A6D9E"/>
+  <text x="160" y="224" text-anchor="middle" fill="#6E6278" font-size="13" font-family="sans-serif" font-weight="600">CHOCOLATE CHIFFON</text>
+</svg>

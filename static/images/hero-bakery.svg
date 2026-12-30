@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F5F9" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="cake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF4DF"/>
+      <stop offset="100%" stop-color="#E7C28D"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="392" height="232" rx="26" fill="url(#bg)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="330" cy="70" r="46" fill="#FFFFFF" fill-opacity="0.08"/>
+  <circle cx="92" cy="196" r="36" fill="#E5A93C" fill-opacity="0.16"/>
+  <!-- 蛋糕托盤 -->
+  <ellipse cx="210" cy="204" rx="122" ry="18" fill="#FFFFFF" fill-opacity="0.92"/>
+  <ellipse cx="210" cy="208" rx="95" ry="10" fill="#E6E0EC"/>
+  <!-- 主體雙層蛋糕 -->
+  <rect x="122" y="132" width="176" height="66" rx="16" fill="url(#cake)"/>
+  <path d="M122 146 Q142 162 162 146 Q182 162 202 146 Q222 162 242 146 Q262 162 282 146 Q292 154 298 146 L298 134 Q298 124 282 124 L138 124 Q122 124 122 134 Z" fill="#FFFFFF"/>
+  <rect x="154" y="76" width="112" height="52" rx="14" fill="#F8EAF6"/>
+  <path d="M154 90 Q172 104 190 90 Q208 104 226 90 Q244 104 266 90 L266 78 Q266 70 254 70 L166 70 Q154 70 154 78 Z" fill="#FFFFFF"/>
+  <!-- 紫梅與鮮果裝飾 -->
+  <circle cx="186" cy="68" r="10" fill="#8A6D9E"/>
+  <circle cx="210" cy="62" r="13" fill="#D64550"/>
+  <circle cx="234" cy="68" r="10" fill="#4A2C5E"/>
+  <path d="M210 49 Q218 38 228 44" stroke="#3B8E6C" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 旁側手工小餐包與餅乾 -->
+  <ellipse cx="86" cy="186" rx="30" ry="20" fill="#E3AD6A"/>
+  <path d="M72 178 Q86 170 100 178" stroke="#FFF4DF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="336" cy="184" r="22" fill="#D9A362"/>
+  <circle cx="329" cy="178" r="3" fill="#4A2C5E"/>
+  <circle cx="342" cy="180" r="3" fill="#4A2C5E"/>
+  <circle cx="334" cy="191" r="3" fill="#4A2C5E"/>
+</svg>

@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+{% block title %}主管庫存與門市管理｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-1">MANAGER CONSOLE</span>
+    <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-box-seam me-2"></i>主管原物料與門市運作中心</h1>
+    <p class="small text-muted mb-0">控管常溫／冷藏／冷凍原物料、紅黃燈效期與庫存警示、進貨補貨、報廢損耗、商品上下架與大額訂單核准。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('staff_dashboard') }}" class="btn btn-bm-outline btn-sm">
+      <i class="bi bi-clipboard2-check me-1"></i>前往店員作業台
+    </a>
+    <button type="button" class="btn btn-bm-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createIngredientModal">
+      <i class="bi bi-plus-lg me-1"></i>新增原物料
+    </button>
+  </div>
+</div>
+
+<!-- 警示燈號總覽 KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-danger">
+      <div class="bm-kpi-label"><span class="status-dot status-dot-danger"></span>紅燈低庫存警示</div>
+      <div class="bm-kpi-value" style="color: #D64550;">{{ low_stock_alerts|length }} <span class="fs-6 fw-normal text-muted">項</span></div>
+      <div class="small text-muted mt-1">庫存低於或等於安全水位</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-warning">
+      <div class="bm-kpi-label"><span class="status-dot status-dot-warning"></span>黃燈即期警示（≤7天）</div>
+      <div class="bm-kpi-value" style="color: #9C6B10;">{{ expiring_alerts|length }} <span class="fs-6 fw-normal text-muted">項</span></div>
+      <div class="small text-muted mt-1">需優先安排製作或檢視報廢</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card">
+      <div class="bm-kpi-label">原物料總品項</div>
+      <div class="bm-kpi-value">{{ all_ingredients|length }} <span class="fs-6 fw-normal text-muted">項</span></div>
+      <div class="small text-muted mt-1">
+        常溫 {{ temp_zone_counts['常溫'] }} · 冷藏 {{ temp_zone_counts['冷藏'] }} · 冷凍 {{ temp_zone_counts['冷凍'] }}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-success">
+      <div class="bm-kpi-label">上架販售中商品</div>
+      <div class="bm-kpi-value" style="color: #3B8E6C;">
+        {{ products | selectattr('is_active', 'equalto', 1) | list | length }}
+        <span class="fs-6 fw-normal text-muted">/ {{ products|length }} 款</span>
+      </div>
+      <div class="small text-muted mt-1">前台商城同步顯示</div>
+    </div>
+  </div>
+</div>
+
+<!-- 紅燈低庫存 & 黃燈即期 緊急提醒橫幅 -->
+{% if low_stock_alerts or expiring_alerts %}
+<div class="row g-3 mb-4">
+  {% if low_stock_alerts %}
+  <div class="col-lg-6">
+    <div class="bm-card p-3 border-start border-4" style="border-left-color: #D64550 !important;">
+      <div class="fw-bold mb-2" style="color: #D64550;">
+        <i class="bi bi-exclamation-octagon-fill me-1"></i>低庫存紅燈警示（建議立即進貨）
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for item in low_stock_alerts %}
+          <span class="badge bm-badge-danger px-2 py-1">
+            {{ item.name }}：剩 {{ "{:g}".format(item.stock) }} {{ item.unit }}（安全值 {{ "{:g}".format(item.safety_stock) }}）
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  {% if expiring_alerts %}
+  <div class="col-lg-6">
+    <div class="bm-card p-3 border-start border-4" style="border-left-color: #E5A93C !important;">
+      <div class="fw-bold mb-2" style="color: #9C6B10;">
+        <i class="bi bi-hourglass-split me-1"></i>即期／效期黃燈警示（7 天內到期）
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for item in expiring_alerts %}
+          <span class="badge bm-badge-warning px-2 py-1">
+            {{ item.name }}（{{ item.temp_zone }}）：效期 {{ item.expiry_date }}
+            {% if item.days_left < 0 %}（已過期）{% else %}（剩 {{ item.days_left }} 天）{% endif %}
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- 功能分頁導覽 -->
+<ul class="nav nav-pills bm-tabs gap-2 mb-3" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-ingredients" type="button">
+      <i class="bi bi-boxes me-1"></i>原物料與溫層管理
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-stock-ops" type="button">
+      <i class="bi bi-arrow-left-right me-1"></i>進貨補庫存 / 報廢損耗
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-orders" type="button">
+      <i class="bi bi-shield-check me-1"></i>大額訂單核准 / 強制取消
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-products" type="button">
+      <i class="bi bi-shop me-1"></i>商品上下架與定價
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- TAB 1: 原物料 CRUD 與溫層管理 -->
+  <div class="tab-pane fade show active" id="tab-ingredients">
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="fw-bold me-1" style="color: #4A2C5E;">溫層篩選：</span>
+          <a href="{{ url_for('manager_dashboard') }}" class="btn btn-sm {% if active_temp == '全部' %}btn-bm-primary{% else %}btn-bm-outline{% endif %}">全部 ({{ all_ingredients|length }})</a>
+          {% for z in temp_zones %}
+            <a href="{{ url_for('manager_dashboard', temp_zone=z) }}" class="btn btn-sm {% if active_temp == z %}btn-bm-primary{% else %}btn-bm-outline{% endif %}">
+              {{ z }} ({{ temp_zone_counts[z] }})
+            </a>
+          {% endfor %}
+        </div>
+        <input type="text" class="form-control form-control-sm" style="max-width: 220px;" placeholder="快速搜尋原物料..." data-table-filter="ingredientsTable">
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm mb-0 small" id="ingredientsTable">
+          <thead>
+            <tr>
+              <th>原物料名稱</th>
+              <th>溫層</th>
+              <th class="text-end">目前庫存</th>
+              <th class="text-end">安全庫存</th>
+              <th>保存期限</th>
+              <th class="text-end">單位成本</th>
+              <th>狀態燈號</th>
+              <th class="text-end">管理操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ing in ingredients %}
+            <tr>
+              <td class="fw-bold" style="color: #4A2C5E;">{{ ing.name }}</td>
+              <td>
+                <span class="badge {% if ing.temp_zone == '常溫' %}badge-temp-room{% elif ing.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+                  {{ ing.temp_zone }}
+                </span>
+              </td>
+              <td class="text-end fw-bold {% if ing.is_low_stock %}text-danger{% endif %}">
+                {{ "{:g}".format(ing.stock) }} {{ ing.unit }}
+              </td>
+              <td class="text-end text-muted">{{ "{:g}".format(ing.safety_stock) }} {{ ing.unit }}</td>
+              <td>
+                {{ ing.expiry_date }}
+                <span class="text-muted">({% if ing.days_left < 0 %}過期{% else %}剩 {{ ing.days_left }} 天{% endif %})</span>
+              </td>
+              <td class="text-end">NT$ {{ "%.2f"|format(ing.cost_per_unit) }}/{{ ing.unit }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  {% if ing.is_low_stock %}
+                    <span class="badge bm-badge-danger"><span class="status-dot status-dot-danger"></span>低庫存</span>
+                  {% endif %}
+                  {% if ing.is_expired %}
+                    <span class="badge bm-badge-danger"><span class="status-dot status-dot-danger"></span>已過期</span>
+                  {% elif ing.is_expiring %}
+                    <span class="badge bm-badge-warning"><span class="status-dot status-dot-warning"></span>即期</span>
+                  {% endif %}
+                  {% if not ing.is_low_stock and not ing.is_expiring and not ing.is_expired %}
+                    <span class="badge bm-badge-success"><span class="status-dot status-dot-success"></span>正常</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-bm-outline btn-sm" data-bs-toggle="modal" data-bs-target="#editIngModal{{ ing.id }}">
+                  <i class="bi bi-pencil"></i> 編輯
+                </button>
+                <form method="post" action="{{ url_for('manager_delete_ingredient', ing_id=ing.id) }}" class="d-inline" onsubmit="return confirm('確定要刪除原物料「{{ ing.name }}」嗎？（若商品配方有引用將受保護無法刪除）');">
+                  <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 進貨補庫存 & 報廢損耗登記 -->
+  <div class="tab-pane fade" id="tab-stock-ops">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="bm-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1" style="color: #3B8E6C;">
+            <i class="bi bi-truck me-1"></i>進貨補庫存（入庫登記）
+          </h2>
+          <p class="small text-muted mb-3">補充原物料數量，並可同步更新最新批次的保存期限。</p>
+          <form method="post" action="{{ url_for('manager_restock') }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">原物料品項</label>
+              <select name="ingredient_id" class="form-select" required>
+                {% for ing in all_ingredients %}
+                  <option value="{{ ing.id }}">
+                    [{{ ing.temp_zone }}] {{ ing.name }}（現有 {{ "{:g}".format(ing.stock) }} {{ ing.unit }} / 安全值 {{ "{:g}".format(ing.safety_stock) }}）
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">進貨數量</label>
+                <input type="number" name="amount" step="0.5" min="0.5" class="form-control" placeholder="例：2000" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">新批次效期（選填）</label>
+                <input type="date" name="new_expiry" class="form-control">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">進貨備註／供應商</label>
+              <input type="text" name="reason" class="form-control" placeholder="例：聯華麵粉行每週補貨">
+            </div>
+            <button type="submit" class="btn btn-bm-primary w-100 py-2">
+              <i class="bi bi-plus-circle me-1"></i>確認進貨入庫
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bm-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1" style="color: #D64550;">
+            <i class="bi bi-trash3 me-1"></i>報廢損耗登記（需填寫原因）
+          </h2>
+          <p class="small text-muted mb-3">因過期、受潮、製作失敗或打翻造成原物料耗損時，強制填寫原因以供老闆稽核。</p>
+          <form method="post" action="{{ url_for('manager_waste') }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">報廢原物料</label>
+              <select name="ingredient_id" class="form-select" required>
+                {% for ing in all_ingredients %}
+                  <option value="{{ ing.id }}">
+                    [{{ ing.temp_zone }}] {{ ing.name }}（現有 {{ "{:g}".format(ing.stock) }} {{ ing.unit }}｜效期 {{ ing.expiry_date }}）
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">報廢數量</label>
+              <input type="number" name="amount" step="0.5" min="0.5" class="form-control" placeholder="例：200" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">報廢原因（必填）</label>
+              <input type="text" name="reason" class="form-control" placeholder="例：鮮奶油開封超過 48 小時報廢" required>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 py-2">
+              <i class="bi bi-exclamation-triangle me-1"></i>登記報廢並扣除庫存
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 近期原物料進出異動表 -->
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;"><i class="bi bi-journal-text me-1"></i>原物料異動歷史紀錄（最近 25 筆）</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm table-sm mb-0 small">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>類型</th>
+              <th>原物料</th>
+              <th class="text-end">異動數量</th>
+              <th>原因說明</th>
+              <th>操作人員</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in inventory_logs %}
+            <tr>
+              <td class="text-muted">{{ l.created_at }}</td>
+              <td>
+                <span class="badge {% if l.change_amount > 0 %}bm-badge-success{% elif l.log_type == '報廢損耗' %}bm-badge-danger{% else %}bm-badge-purple{% endif %}">
+                  {{ l.log_type }}
+                </span>
+              </td>
+              <td class="fw-semibold">{{ l.ingredient_name }}</td>
+              <td class="text-end fw-bold {% if l.change_amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if l.change_amount > 0 %}+{% endif %}{{ "{:g}".format(l.change_amount) }} {{ l.unit }}
+              </td>
+              <td>{{ l.reason }}</td>
+              <td>{{ l.operator_name or '系統' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 大額訂單核准與強制取消 -->
+  <div class="tab-pane fade" id="tab-orders">
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-shield-check me-1"></i>訂單管控（核准 ≥ NT$ {{ "{:,}".format(large_order_threshold) }} 大額訂單／強制取消並回補庫存）
+        </h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm mb-0 small">
+          <thead>
+            <tr>
+              <th>訂單編號</th>
+              <th>顧客與商品內容</th>
+              <th class="text-end">金額</th>
+              <th>狀態 / 核准</th>
+              <th class="text-end">主管處置</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in manage_orders %}
+            <tr>
+              <td>
+                <div class="fw-bold" style="color: #4A2C5E;">{{ o.order_no }}</div>
+                <div class="text-muted" style="font-size: 0.78rem;">{{ o.created_at[5:16] }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ o.customer_name }}（{{ o.phone }}）</div>
+                <div class="text-muted">
+                  {% for it in o['items'] %}{{ it.product_name }} ×{{ it.quantity }}　{% endfor %}
+                </div>
+                {% if o.cancel_reason %}
+                  <div class="text-danger small">取消原因：{{ o.cancel_reason }}</div>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold">NT$ {{ "{:,}".format(o.total_amount) }}</td>
+              <td>
+                <span class="badge {% if o.status == '已取消' %}bm-badge-danger{% elif o.status == '待處理' %}bm-badge-warning{% else %}bm-badge-purple{% endif %}">
+                  {{ o.status }}
+                </span>
+                {% if o.needs_approval == 1 and o.is_approved == 0 and o.status == '待處理' %}
+                  <div class="mt-1"><span class="badge bm-badge-danger">大額待核准</span></div>
+                {% elif o.needs_approval == 1 and o.is_approved == 1 %}
+                  <div class="mt-1"><span class="badge bm-badge-success">大額已核准</span></div>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="d-flex justify-content-end gap-1 flex-wrap">
+                  {% if o.needs_approval == 1 and o.is_approved == 0 and o.status == '待處理' %}
+                    <form method="post" action="{{ url_for('manager_approve_order', order_id=o.id) }}">
+                      <button type="submit" class="btn btn-bm-primary btn-sm">
+                        <i class="bi bi-check-lg me-1"></i>核准大額訂單
+                      </button>
+                    </form>
+                  {% endif %}
+                  {% if o.status not in ['已完成', '已取消'] %}
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#forceCancelModal{{ o.id }}">
+                      強制取消
+                    </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">目前無待管控之進行中訂單。</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 商品上下架與售價調整 -->
+  <div class="tab-pane fade" id="tab-products">
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;"><i class="bi bi-shop me-1"></i>前台商品上下架與售價管理</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm mb-0 small">
+          <thead>
+            <tr>
+              <th>商品名稱</th>
+              <th>分類</th>
+              <th>溫層</th>
+              <th style="width: 190px;">售價調整 (NT$)</th>
+              <th>狀態</th>
+              <th class="text-end">上下架切換</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td class="fw-bold" style="color: #4A2C5E;">{{ p.name }}</td>
+              <td><span class="badge bm-badge-purple">{{ p.category }}</span></td>
+              <td>
+                <span class="badge {% if p.temp_zone == '常溫' %}badge-temp-room{% elif p.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+                  {{ p.temp_zone }}
+                </span>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('manager_update_product_price', product_id=p.id) }}" class="d-flex gap-1">
+                  <input type="number" name="price" value="{{ p.price }}" min="1" class="form-control form-control-sm">
+                  <button type="submit" class="btn btn-bm-outline btn-sm">儲存</button>
+                </form>
+              </td>
+              <td>
+                {% if p.is_active == 1 %}
+                  <span class="badge bm-badge-success">上架販售中</span>
+                {% else %}
+                  <span class="badge bm-badge-danger">已下架</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('manager_toggle_product', product_id=p.id) }}">
+                  <button type="submit" class="btn btn-sm {% if p.is_active == 1 %}btn-outline-danger{% else %}btn-bm-primary{% endif %}">
+                    {% if p.is_active == 1 %}設為下架{% else %}重新上架{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增原物料 Modal -->
+<div class="modal fade" id="createIngredientModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background: #4A2C5E; color: #FFFFFF;">
+        <h5 class="modal-title fw-bold">新增原物料品項</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{{ url_for('manager_create_ingredient') }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">原物料名稱</label>
+            <input type="text" name="name" class="form-control" placeholder="例：抹茶粉" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">溫層分類</label>
+              <select name="temp_zone" class="form-select">
+                {% for z in temp_zones %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">計量單位</label>
+              <input type="text" name="unit" class="form-control" value="g" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">初始庫存量</label>
+              <input type="number" name="stock" step="0.5" min="0" value="1000" class="form-control" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">安全庫存水位</label>
+              <input type="number" name="safety_stock" step="0.5" min="0" value="300" class="form-control" required>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">保存期限</label>
+              <input type="date" name="expiry_date" class="form-control" value="{{ today_str }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">單位成本 (NT$)</label>
+              <input type="number" name="cost_per_unit" step="0.01" min="0" value="0.50" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-bm-outline btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-bm-primary btn-sm">新增原物料</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 編輯原物料 Modals -->
+{% for ing in ingredients %}
+<div class="modal fade" id="editIngModal{{ ing.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background: #4A2C5E; color: #FFFFFF;">
+        <h5 class="modal-title fw-bold">編輯原物料：{{ ing.name }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{{ url_for('manager_edit_ingredient', ing_id=ing.id) }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">名稱</label>
+            <input type="text" name="name" value="{{ ing.name }}" class="form-control" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">溫層</label>
+              <select name="temp_zone" class="form-select">
+                {% for z in temp_zones %}
+                  <option value="{{ z }}" {% if ing.temp_zone == z %}selected{% endif %}>{{ z }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">單位</label>
+              <input type="text" name="unit" value="{{ ing.unit }}" class="form-control" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">安全庫存量</label>
+              <input type="number" name="safety_stock" step="0.5" min="0" value="{{ ing.safety_stock }}" class="form-control" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">單位成本 (NT$)</label>
+              <input type="number" name="cost_per_unit" step="0.01" min="0" value="{{ ing.cost_per_unit }}" class="form-control" required>
+            </div>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">保存期限</label>
+            <input type="date" name="expiry_date" value="{{ ing.expiry_date }}" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-bm-outline btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-bm-primary btn-sm">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- 強制取消訂單 Modals -->
+{% for o in manage_orders %}
+{% if o.status not in ['已完成', '已取消'] %}
+<div class="modal fade" id="forceCancelModal{{ o.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title fw-bold">強制取消訂單：{{ o.order_no }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{{ url_for('manager_force_cancel', order_id=o.id) }}">
+        <div class="modal-body">
+          <p class="small text-muted">強制取消將自動回補本筆訂單已扣除的原物料，並將原因記錄於系統 Audit Log。</p>
+          <label class="form-label small fw-semibold">取消原因（必填）</label>
+          <textarea name="cancel_reason" rows="3" class="form-control" placeholder="例：顧客來電改期、原物料品質異常需重新安排" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-bm-outline btn-sm" data-bs-dismiss="modal">返回</button>
+          <button type="submit" class="btn btn-danger btn-sm">確認強制取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

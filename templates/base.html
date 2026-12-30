@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}紫韻烘焙 BakeryMIS{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- 第一層：防詐／預訂提醒公告條 (#F3EEF8) -->
+  <div class="bm-announcement py-2 px-3 text-center">
+    <div class="container d-flex flex-wrap justify-content-center align-items-center gap-2">
+      <span><i class="bi bi-megaphone-fill me-1"></i><strong>防詐提醒：</strong>紫韻烘焙不會以電話要求操作 ATM 或提供金融資訊。</span>
+      <span class="d-none d-md-inline opacity-50">|</span>
+      <span><i class="bi bi-truck me-1"></i>滿 NT$ 1,200 享免運 · 每日限量手作預訂中</span>
+    </div>
+  </div>
+
+  <!-- 第二層：置中品牌 Logo ＋ 右上 3 圖示（會員／購物車／搜尋） -->
+  <header class="bm-header-main py-3">
+    <div class="container">
+      <div class="row align-items-center">
+        <!-- 左側：後台管理快捷（依角色顯示） -->
+        <div class="col-4 d-flex align-items-center gap-1">
+          {% if current_user and current_user.role in ['staff', 'manager', 'admin'] %}
+            <div class="dropdown">
+              <button class="btn btn-sm btn-bm-outline rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-sliders me-1"></i><span class="d-none d-sm-inline">營運後台</span>
+              </button>
+              <ul class="dropdown-menu shadow-sm border-0 mt-2">
+                <li class="px-3 py-1 small text-muted">{{ role_labels[current_user.role] }}：{{ current_user.full_name }}</li>
+                <li><hr class="dropdown-divider"></li>
+                {% if current_user.role in ['staff', 'manager', 'admin'] %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('staff_dashboard') }}"><i class="bi bi-clipboard2-check me-2"></i>店員作業台</a></li>
+                {% endif %}
+                {% if current_user.role in ['manager', 'admin'] %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('manager_dashboard') }}"><i class="bi bi-box-seam me-2"></i>主管庫存管理</a></li>
+                {% endif %}
+                {% if current_user.role == 'admin' %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-graph-up-arrow me-2"></i>老闆決策中心</a></li>
+                {% endif %}
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('index') }}#store-info" class="small text-decoration-none d-none d-md-inline-flex align-items-center gap-1" style="color: #8A6D9E;">
+              <i class="bi bi-geo-alt"></i><span>門市與備料</span>
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- 中央：品牌 Logo -->
+        <div class="col-4 text-center">
+          <a class="bm-brand-logo justify-content-center" href="{{ url_for('index') }}">
+            <span class="bm-brand-emblem"><i class="bi bi-cake2-fill"></i></span>
+            <span class="text-start lh-sm">
+              <span class="d-block fw-bold fs-5" style="letter-spacing: 0.08em;">紫韻烘焙</span>
+              <span class="d-none d-sm-block" style="font-size: 0.65rem; letter-spacing: 0.16em; color: #8A6D9E;">BAKERY MIS</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- 右側：3 個圖示（會員 / 購物車 / 搜尋） -->
+        <div class="col-4 d-flex justify-content-end align-items-center gap-2">
+          <!-- 會員圖示 -->
+          {% if current_user %}
+            <div class="dropdown">
+              <button class="bm-icon-btn" type="button" data-bs-toggle="dropdown" title="會員中心（{{ current_user.username }}）">
+                <i class="bi bi-person-fill"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                <li class="px-3 py-2 small border-bottom">
+                  <div class="fw-bold" style="color: #4A2C5E;">{{ current_user.full_name }}</div>
+                  <div class="text-muted">{{ current_user.member_level|default('紫韻銀卡') }} · {{ current_user.points|default(0) }} 點</div>
+                </li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('member_center') }}"><i class="bi bi-person-badge me-2"></i>會員中心</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('member_center') }}#orders"><i class="bi bi-receipt me-2"></i>歷史訂單</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('member_center') }}#favorites"><i class="bi bi-heart me-2"></i>收藏清單</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>登出系統</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="bm-icon-btn" title="會員登入 / 註冊">
+              <i class="bi bi-person"></i>
+            </a>
+          {% endif %}
+
+          <!-- 購物車圖示 -->
+          <a href="{{ url_for('view_cart') }}" class="bm-icon-btn" title="購物車">
+            <i class="bi bi-bag"></i>
+            <span class="bm-icon-badge">{{ cart_count }}</span>
+          </a>
+
+          <!-- 搜尋圖示 -->
+          <button class="bm-icon-btn" type="button" data-bs-toggle="modal" data-bs-target="#bmSearchModal" title="搜尋商品">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 第三層：單行分類導覽列 (#F3EEF8) -->
+  <nav class="bm-cat-nav" aria-label="商品分類導覽">
+    <div class="container">
+      <ul class="bm-cat-nav-list">
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') == '蛋糕' %}active{% endif %}" href="{{ url_for('index', category='蛋糕') }}#catalog">蛋糕</a></li>
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') == '麵包' %}active{% endif %}" href="{{ url_for('index', category='麵包') }}#catalog">麵包</a></li>
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') in ['伴手禮／禮盒', '禮盒'] %}active{% endif %}" href="{{ url_for('index', category='伴手禮／禮盒') }}#catalog">伴手禮／禮盒</a></li>
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') in ['餐盒點心', '點心'] %}active{% endif %}" href="{{ url_for('index', category='餐盒點心') }}#catalog">餐盒點心</a></li>
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') == '植蔬商品' %}active{% endif %}" href="{{ url_for('index', category='植蔬商品') }}#catalog">植蔬商品</a></li>
+        <li><a class="bm-cat-nav-link {% if request.endpoint == 'index' and active_category|default('全部') == '熱門經典' %}active{% endif %}" href="{{ url_for('index', category='熱門經典') }}#catalog">熱門經典</a></li>
+        <li><a class="bm-cat-nav-link" href="{{ url_for('index') }}#store-info">門市與備料說明</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 系統訊息提示區 -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+            <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'danger' %}bi-exclamation-octagon-fill{% elif category == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- 主要內容區 -->
+  <main class="container py-3 pb-5">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bm-footer py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div>
+        <strong style="color: #4A2C5E;">紫韻手作烘焙 BakeryMIS</strong> · 系統應用管理專案（Python Flask + SQLite3）
+      </div>
+      <div class="small">
+        溫層嚴控（常溫／冷藏／冷凍） · 配方自動扣料 · 4 角色權限控管
+      </div>
+    </div>
+  </footer>
+
+  <!-- 搜尋 Modal -->
+  <div class="modal fade" id="bmSearchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" style="color: #4A2C5E;"><i class="bi bi-search me-2"></i>搜尋手作烘焙商品</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form method="get" action="{{ url_for('index') }}#catalog" class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="輸入品名或關鍵字（如：戚風、吐司、植蔬、禮盒）" autofocus>
+            <button class="btn btn-bm-primary" type="submit">搜尋</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左下角固定客服小視窗按鈕與面板 -->
+  <button id="bmCsBtn" type="button" class="bm-cs-fab" title="線上客服">
+    <i class="bi bi-chat-dots-fill"></i><span>紫韻客服</span>
+  </button>
+  <div id="bmCsPanel" class="bm-cs-panel">
+    <div class="p-3 text-white d-flex justify-content-between align-items-center" style="background: #4A2C5E;">
+      <div class="fw-bold small"><i class="bi bi-headset me-1"></i>紫韻烘焙小幫手</div>
+      <button id="bmCsClose" type="button" class="btn-close btn-close-white btn-sm"></button>
+    </div>
+    <div class="p-3 small">
+      <p class="mb-2 fw-semibold" style="color: #4A2C5E;">您好！請問需要什麼協助？</p>
+      <ul class="list-unstyled mb-3 text-muted d-grid gap-2">
+        <li><i class="bi bi-clock me-1 text-primary"></i>營業與取貨：每日 09:00 - 21:00</li>
+        <li><i class="bi bi-truck me-1 text-success"></i>滿額免運：單筆滿 NT$ 1,200 免運</li>
+        <li><i class="bi bi-gift me-1 text-warning"></i>點數回饋：消費 NT$ 30 累積 1 點（1 點折 1 元）</li>
+      </ul>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('member_center') }}" class="btn btn-bm-outline btn-sm">查詢訂單進度／取消訂單</a>
+        <a href="{{ url_for('index') }}#store-info" class="btn btn-bm-primary btn-sm">查看門市與備料說明</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角回到頂部按鈕 -->
+  <button id="bmTopBtn" type="button" class="bm-top-fab" title="回到頂部">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

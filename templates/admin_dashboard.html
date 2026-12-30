@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}老闆營運決策中心｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-1">OWNER / ADMIN EXECUTIVE DASHBOARD</span>
+    <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-graph-up-arrow me-2"></i>全店營收與營運決策 Dashboard</h1>
+    <p class="small text-muted mb-0">最高管理權限：掌握今日／本月營業額、熱銷商品與原物料溫層消耗圖表、管理所有員工帳號並稽核 Audit Log。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('manager_dashboard') }}" class="btn btn-bm-outline btn-sm">
+      <i class="bi bi-box-seam me-1"></i>主管庫存管理
+    </a>
+    <a href="{{ url_for('staff_dashboard') }}" class="btn btn-bm-outline btn-sm">
+      <i class="bi bi-clipboard2-check me-1"></i>店員作業台
+    </a>
+  </div>
+</div>
+
+<!-- 營收與營運 KPI 總覽 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card">
+      <div class="bm-kpi-label">今日總營業額</div>
+      <div class="bm-kpi-value">NT$ {{ "{:,}".format(today_revenue) }}</div>
+      <div class="small text-muted mt-1">今日有效訂單 {{ today_orders }} 筆</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-secondary">
+      <div class="bm-kpi-label">本月累計營業額</div>
+      <div class="bm-kpi-value" style="color: #6B4B85;">NT$ {{ "{:,}".format(month_revenue) }}</div>
+      <div class="small text-muted mt-1">本月有效訂單 {{ month_orders }} 筆</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-danger">
+      <div class="bm-kpi-label"><span class="status-dot status-dot-danger"></span>紅燈低庫存品項</div>
+      <div class="bm-kpi-value" style="color: #D64550;">{{ low_stock_count }} <span class="fs-6 fw-normal text-muted">項</span></div>
+      <div class="small text-muted mt-1">可點擊上方主管管理補貨</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-warning">
+      <div class="bm-kpi-label"><span class="status-dot status-dot-warning"></span>黃燈即期原料</div>
+      <div class="bm-kpi-value" style="color: #9C6B10;">{{ expiring_count }} <span class="fs-6 fw-normal text-muted">項</span></div>
+      <div class="small text-muted mt-1">7 天內到期原物料監控</div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js 視覺化圖表區 -->
+<div class="row g-4 mb-4">
+  <!-- 熱銷商品長條圖 -->
+  <div class="col-lg-7">
+    <div class="bm-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-bar-chart-fill me-1"></i>熱銷商品銷售排行（份數）
+        </h2>
+        <span class="badge bm-badge-purple">Chart.js Bar</span>
+      </div>
+      <div style="height: 270px;">
+        <canvas id="topProductsChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 原物料溫層佔比圓餅圖 -->
+  <div class="col-lg-5">
+    <div class="bm-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-pie-chart-fill me-1"></i>原物料溫層品項佔比
+        </h2>
+        <span class="badge bm-badge-purple">常溫 / 冷藏 / 冷凍</span>
+      </div>
+      <div style="height: 270px;">
+        <canvas id="tempZoneChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 原物料成本／消耗排行 -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="bm-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3" style="color: #4A2C5E;">
+        <i class="bi bi-cash-coin me-1"></i>原物料消耗預估成本排行（NT$）
+      </h2>
+      <div style="height: 240px;">
+        <canvas id="materialCostChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="bm-card overflow-hidden h-100">
+      <div class="bm-card-header">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;"><i class="bi bi-table me-1"></i>原物料累計消耗與成本明細</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm table-sm mb-0 small">
+          <thead>
+            <tr>
+              <th>原物料</th>
+              <th>溫層</th>
+              <th class="text-end">累計消耗量</th>
+              <th class="text-end">預估成本</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in material_consumption %}
+            <tr>
+              <td class="fw-bold">{{ m.name }}</td>
+              <td><span class="badge bm-badge-purple">{{ m.temp_zone }}</span></td>
+              <td class="text-end">{{ "{:g}".format(m.total_consumed) }} {{ m.unit }}</td>
+              <td class="text-end fw-bold" style="color: #4A2C5E;">NT$ {{ "{:,.0f}".format(m.est_cost) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">尚無消耗紀錄</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 員工帳號管理 & 關鍵操作紀錄 Audit Log -->
+<div class="row g-4">
+  <!-- 員工帳號管理 -->
+  <div class="col-lg-6">
+    <div class="bm-card overflow-hidden mb-4">
+      <div class="bm-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-people-fill me-1"></i>全站帳號與員工權限管理
+        </h2>
+        <button type="button" class="btn btn-bm-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+          <i class="bi bi-person-plus me-1"></i>新增員工帳號
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm table-sm mb-0 small">
+          <thead>
+            <tr>
+              <th>帳號</th>
+              <th>姓名</th>
+              <th>角色</th>
+              <th>狀態</th>
+              <th class="text-end">啟用 / 停用</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td class="fw-bold">{{ u.username }}</td>
+              <td>{{ u.full_name }}</td>
+              <td>
+                <span class="badge {% if u.role == 'admin' %}bm-badge-danger{% elif u.role == 'manager' %}bm-badge-warning{% elif u.role == 'staff' %}bm-badge-purple{% else %}bg-light text-dark border{% endif %}">
+                  {{ role_labels[u.role] }}
+                </span>
+              </td>
+              <td>
+                {% if u.is_active == 1 %}
+                  <span class="badge bm-badge-success">啟用中</span>
+                {% else %}
+                  <span class="badge bm-badge-danger">已停用</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if u.id == current_user.id %}
+                  <span class="text-muted">目前帳號</span>
+                {% else %}
+                  <form method="post" action="{{ url_for('admin_toggle_user', user_id=u.id) }}">
+                    <button type="submit" class="btn btn-sm {% if u.is_active == 1 %}btn-outline-danger{% else %}btn-bm-primary{% endif %}">
+                      {% if u.is_active == 1 %}停用{% else %}啟用{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 關鍵操作紀錄 Audit Log -->
+  <div class="col-lg-6">
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header d-flex justify-content-between align-items-center gap-2">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-shield-check me-1"></i>關鍵操作紀錄（Audit Log）
+        </h2>
+        <input type="text" class="form-control form-control-sm" style="max-width: 180px;" placeholder="篩選帳號或動作..." data-table-filter="auditTable">
+      </div>
+      <div class="table-responsive" style="max-height: 410px;">
+        <table class="table table-bm table-sm mb-0 small" id="auditTable">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>操作者</th>
+              <th>動作</th>
+              <th>詳細說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in audit_logs %}
+            <tr>
+              <td class="text-muted text-nowrap" style="font-size: 0.78rem;">{{ log.created_at[5:16] }}</td>
+              <td class="text-nowrap">
+                <strong>{{ log.username }}</strong>
+                <div class="text-muted" style="font-size: 0.74rem;">{{ role_labels.get(log.role, log.role) }}</div>
+              </td>
+              <td class="text-nowrap">
+                <span class="badge {% if '攔截' in log.action or '強制取消' in log.action or '報廢' in log.action %}bm-badge-danger{% elif '核准' in log.action or '進貨' in log.action %}bm-badge-success{% else %}bm-badge-purple{% endif %}">
+                  {{ log.action }}
+                </span>
+              </td>
+              <td>
+                {% if log.target %}<strong>{{ log.target }}</strong>：{% endif %}{{ log.detail }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增員工帳號 Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background: #4A2C5E; color: #FFFFFF;">
+        <h5 class="modal-title fw-bold">新增店員／主管帳號</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{{ url_for('admin_create_user') }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">員工登入帳號</label>
+            <input type="text" name="username" class="form-control" placeholder="例：staff02" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">員工姓名</label>
+            <input type="text" name="full_name" class="form-control" placeholder="例：黃小宇（早班店員）" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">角色權限</label>
+            <select name="role" class="form-select">
+              <option value="staff">店員（staff）— 訂單流轉、備料表、現場扣庫存</option>
+              <option value="manager">主管（manager）— 原物料 CRUD、進貨報廢、核准大額訂單</option>
+              <option value="admin">老闆／管理員（admin）— 最高權限</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">初始密碼（至少 6 碼）</label>
+            <input type="password" name="password" minlength="6" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-bm-outline btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-bm-primary btn-sm">建立帳號</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const chartData = {{ chart_payload | tojson }};
+
+  // 1. 熱銷商品長條圖
+  new Chart(document.getElementById("topProductsChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.top_products_labels,
+      datasets: [{
+        label: "累計銷售份數",
+        data: chartData.top_products_qty,
+        backgroundColor: "#4A2C5E",
+        hoverBackgroundColor: "#8A6D9E",
+        borderRadius: 8,
+        maxBarThickness: 42
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#EFEAF4" } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 2. 原物料溫層佔比圓餅圖
+  new Chart(document.getElementById("tempZoneChart"), {
+    type: "doughnut",
+    data: {
+      labels: chartData.temp_labels,
+      datasets: [{
+        data: chartData.temp_counts,
+        backgroundColor: ["#4A2C5E", "#8A6D9E", "#C6B3D6"],
+        borderColor: "#FFFFFF",
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "60%",
+      plugins: {
+        legend: { position: "bottom" }
+      }
+    }
+  });
+
+  // 3. 原物料消耗成本排行橫向長條圖
+  new Chart(document.getElementById("materialCostChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.cost_labels,
+      datasets: [{
+        label: "消耗預估成本 (NT$)",
+        data: chartData.cost_values,
+        backgroundColor: "#8A6D9E",
+        hoverBackgroundColor: "#4A2C5E",
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: "#EFEAF4" } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+</script>
+{% endblock %}

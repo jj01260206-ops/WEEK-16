@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" rx="18" fill="#F7F4FA"/>
+  <ellipse cx="160" cy="194" rx="88" ry="14" fill="#E6E0EC"/>
+  <!-- 吐司外框 -->
+  <path d="M96 104 Q96 74 134 74 Q160 66 186 74 Q224 74 224 104 L216 186 Q214 192 206 192 L114 192 Q106 192 104 186 Z" fill="#C98D49"/>
+  <path d="M108 108 Q108 86 138 86 Q160 80 182 86 Q212 86 212 108 L206 180 L114 180 Z" fill="#FFF9EE"/>
+  <rect x="132" y="114" width="56" height="36" rx="10" fill="#F4E9FA" fill-opacity="0.75"/>
+  <text x="160" y="224" text-anchor="middle" fill="#6E6278" font-size="13" font-family="sans-serif" font-weight="600">MILK TOAST</text>
+</svg>

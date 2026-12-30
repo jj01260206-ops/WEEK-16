@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" rx="18" fill="#F5EFFA"/>
+  <ellipse cx="160" cy="196" rx="92" ry="13" fill="#E6E0EC"/>
+  <!-- 紫韻禮盒 -->
+  <rect x="86" y="102" width="148" height="86" rx="12" fill="#4A2C5E"/>
+  <rect x="78" y="84" width="164" height="26" rx="8" fill="#6D4B85"/>
+  <!-- 緞帶 -->
+  <rect x="148" y="84" width="24" height="104" fill="#E5A93C"/>
+  <path d="M160 84 C132 52 104 66 126 84 Z" fill="#E5A93C"/>
+  <path d="M160 84 C188 52 216 66 194 84 Z" fill="#F0BE5C"/>
+  <circle cx="160" cy="84" r="9" fill="#FFF4DF"/>
+  <text x="160" y="224" text-anchor="middle" fill="#6E6278" font-size="13" font-family="sans-serif" font-weight="600">SIGNATURE GIFT BOX</text>
+</svg>

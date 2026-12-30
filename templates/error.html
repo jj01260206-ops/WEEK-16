@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-7 col-lg-6">
+    <div class="bm-card p-5 text-center">
+      <div class="display-3 fw-bold mb-2" style="color: {% if code == 403 %}#D64550{% else %}#8A6D9E{% endif %};">
+        {{ code }}
+      </div>
+      <h1 class="h4 fw-bold mb-3" style="color: #4A2C5E;">{{ title }}</h1>
+      <p class="text-muted mb-4">{{ message }}</p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-bm-primary px-4">返回首頁</a>
+        {% if current_user %}
+          <a href="{{ url_for('logout') }}" class="btn btn-bm-outline px-4">切換帳號登入</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-bm-outline px-4">前往登入</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

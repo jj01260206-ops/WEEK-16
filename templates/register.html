@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}顧客註冊｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-6 col-lg-5">
+    <div class="bm-card p-4">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width: 54px; height: 54px; background: #F1ECF6; color: #4A2C5E;">
+          <i class="bi bi-person-plus fs-3"></i>
+        </div>
+        <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;">註冊顧客會員</h1>
+        <p class="small text-muted mb-0">註冊帳號預設為顧客權限（customer）</p>
+      </div>
+
+      <form method="post" action="{{ url_for('register') }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">登入帳號（至少 3 字元）</label>
+          <input type="text" name="username" class="form-control" placeholder="例：amy2026" minlength="3" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">顯示姓名</label>
+          <input type="text" name="full_name" class="form-control" placeholder="例：陳小雅" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">設定密碼（至少 6 字元）</label>
+          <input type="password" name="password" class="form-control" minlength="6" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">再次確認密碼</label>
+          <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-bm-primary w-100 py-2 mb-3">完成註冊並登入</button>
+      </form>
+
+      <div class="text-center small text-muted">
+        已經有帳號了？<a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none" style="color: #4A2C5E;">返回登入</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

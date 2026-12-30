@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}紫韻烘焙 BakeryMIS｜質感紫色系手作烘焙電商{% endblock %}
+
+{% block content %}
+<!-- 1. 主視覺全幅輪播 Banner（左右箭頭＋底部圓點指示器） -->
+<section id="bmHeroCarousel" class="carousel slide bm-hero-carousel mb-5" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+  </div>
+  <div class="carousel-inner">
+    <!-- Slide 1 -->
+    <div class="carousel-item active">
+      <div class="bm-carousel-slide bm-carousel-slide-1 p-4 p-lg-5 d-flex align-items-center">
+        <div class="row align-items-center g-4 w-100 mx-0">
+          <div class="col-lg-7">
+            <span class="bm-hero-pill mb-3">SEASONAL SIGNATURE · 主打蛋糕限定</span>
+            <h1 class="display-6 fw-bold mt-2 mb-3">
+              紫韻手作烘焙坊<br>
+              <span class="fs-4 fw-normal opacity-90">將純粹奶油與自然麥香，揉進每個日常時刻</span>
+            </h1>
+            <p class="mb-4 opacity-75" style="max-width: 540px;">
+              精選牧場雞蛋、無鹽發酵奶油與法國醇厚可可，全店導入即時配方原物料追蹤與溫層保鮮管理，確保每一份出爐點心都新鮮安心。
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="#catalog" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+                <i class="bi bi-bag-plus me-1"></i>立即選購點心
+              </a>
+              {% if not current_user %}
+              <a href="{{ url_for('login') }}" class="btn btn-outline-light fw-semibold px-4 py-2 rounded-pill">
+                <i class="bi bi-person-badge me-1"></i>體驗 4 角色登入
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-lg-5 text-center">
+            <img src="{{ url_for('static', filename='images/placeholder_bakery.jpg') }}" alt="紫韻烘焙主視覺" class="img-fluid rounded-4 shadow" style="max-height: 240px; width: 100%; object-fit: cover;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="carousel-item">
+      <div class="bm-carousel-slide bm-carousel-slide-2 p-4 p-lg-5 d-flex align-items-center">
+        <div class="row align-items-center g-4 w-100 mx-0">
+          <div class="col-lg-7">
+            <span class="bm-hero-pill mb-3">GIFT COLLECTION · 質感伴手禮盒</span>
+            <h2 class="display-6 fw-bold mt-2 mb-3">
+              紫韻經典雙享禮盒<br>
+              <span class="fs-4 fw-normal opacity-90">單筆滿 NT$ 1,200 享免運優惠</span>
+            </h2>
+            <p class="mb-4 opacity-75" style="max-width: 540px;">
+              典雅紫色禮盒盛裝奶油磅蛋糕與手工餅乾，會員下單每 NT$ 30 回饋 1 點，結帳可即時折抵現金。
+            </p>
+            <a href="{{ url_for('index', category='伴手禮／禮盒') }}#catalog" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+              <i class="bi bi-gift me-1"></i>逛逛伴手禮盒
+            </a>
+          </div>
+          <div class="col-lg-5 text-center">
+            <img src="{{ url_for('static', filename='images/categories/gift_boxes.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="紫韻經典雙享禮盒" class="img-fluid rounded-4 shadow" style="max-height: 230px; width: 100%; object-fit: cover;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="carousel-item">
+      <div class="bm-carousel-slide bm-carousel-slide-3 p-4 p-lg-5 d-flex align-items-center">
+        <div class="row align-items-center g-4 w-100 mx-0">
+          <div class="col-lg-7">
+            <span class="bm-hero-pill mb-3">PLANT-BASED · 純植蔬烘焙新系列</span>
+            <h2 class="display-6 fw-bold mt-2 mb-3">
+              植蔬燕麥奶吐司<br>
+              <span class="fs-4 fw-normal opacity-90">無蛋奶也能擁有雲朵般柔軟拉絲口感</span>
+            </h2>
+            <p class="mb-4 opacity-75" style="max-width: 540px;">
+              嚴選植物性燕麥奶與冷壓初榨橄欖油低溫發酵，輕盈無負擔的每日早餐提案。
+            </p>
+            <a href="{{ url_for('index', category='植蔬商品') }}#catalog" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+              <i class="bi bi-leaf me-1"></i>探索植蔬商品
+            </a>
+          </div>
+          <div class="col-lg-5 text-center">
+            <img src="{{ url_for('static', filename='images/categories/plant_based.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="植蔬燕麥奶吐司" class="img-fluid rounded-4 shadow" style="max-height: 230px; width: 100%; object-fit: cover;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#bmHeroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">上一張</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#bmHeroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">下一張</span>
+  </button>
+</section>
+
+<!-- 2. 6 欄橫向分類捷徑（圓角縮圖＋中文品名＋英文副標） -->
+<section class="mb-5">
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+    <div class="col">
+      <a href="{{ url_for('index', category='蛋糕') }}#catalog" class="bm-shortcut-card {% if active_category == '蛋糕' %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/cakes.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="蛋糕"></div>
+        <div class="bm-shortcut-title">蛋糕</div>
+        <div class="bm-shortcut-en">CAKES</div>
+      </a>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('index', category='麵包') }}#catalog" class="bm-shortcut-card {% if active_category == '麵包' %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/bread.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="麵包"></div>
+        <div class="bm-shortcut-title">麵包</div>
+        <div class="bm-shortcut-en">ARTISAN BREAD</div>
+      </a>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('index', category='伴手禮／禮盒') }}#catalog" class="bm-shortcut-card {% if active_category in ['伴手禮／禮盒', '禮盒'] %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/gift_boxes.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="伴手禮／禮盒"></div>
+        <div class="bm-shortcut-title">伴手禮／禮盒</div>
+        <div class="bm-shortcut-en">GIFT BOXES</div>
+      </a>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('index', category='餐盒點心') }}#catalog" class="bm-shortcut-card {% if active_category in ['餐盒點心', '點心'] %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/pastry_boxes.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="餐盒點心"></div>
+        <div class="bm-shortcut-title">餐盒點心</div>
+        <div class="bm-shortcut-en">PASTRY &amp; BOXES</div>
+      </a>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('index', category='植蔬商品') }}#catalog" class="bm-shortcut-card {% if active_category == '植蔬商品' %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/plant_based.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="植蔬商品"></div>
+        <div class="bm-shortcut-title">植蔬商品</div>
+        <div class="bm-shortcut-en">PLANT-BASED</div>
+      </a>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('index', category='熱門經典') }}#catalog" class="bm-shortcut-card {% if active_category == '熱門經典' %}active{% endif %}">
+        <div class="bm-shortcut-thumb"><img src="{{ url_for('static', filename='images/categories/best_sellers.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="熱門經典"></div>
+        <div class="bm-shortcut-title">熱門經典</div>
+        <div class="bm-shortcut-en">BEST SELLERS</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 促銷／活動輪播卡片（含價格、免運門檻、溫層標籤、收藏愛心、立即訂購） -->
+{% if featured_products and active_category == '全部' and not keyword %}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+      <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-1">PROMO &amp; EVENTS</span>
+      <h2 class="h4 fw-bold mb-0" style="color: #4A2C5E;">精選活動與人氣推薦</h2>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-bm-outline rounded-circle" type="button" data-bs-target="#bmPromoCarousel" data-bs-slide="prev" title="上一組">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="btn btn-sm btn-bm-outline rounded-circle" type="button" data-bs-target="#bmPromoCarousel" data-bs-slide="next" title="下一組">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="bmPromoCarousel" class="carousel slide" data-bs-ride="false">
+    <div class="carousel-inner">
+      {% for chunk in featured_products|batch(3) %}
+      <div class="carousel-item {% if loop.first %}active{% endif %}">
+        <div class="row g-3">
+          {% for p in chunk %}
+          <div class="col-md-4">
+            <div class="bm-product-card h-100">
+              <div class="bm-product-img-wrap">
+                <img src="{{ p.image_url }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="{{ p.name }}">
+                <span class="badge position-absolute top-0 start-0 m-2 bm-badge-purple">滿 $1,200 免運</span>
+                <div class="position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1">
+                  <span class="badge {% if p.temp_zone == '常溫' %}badge-temp-room{% elif p.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+                    {{ p.temp_zone }}
+                  </span>
+                  <form method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}" class="bm-fav-form m-0">
+                    <button type="submit" class="bm-fav-btn {% if p.id in favorite_ids %}is-fav{% endif %}" title="收藏商品">
+                      <i class="bi {% if p.id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small fw-semibold" style="color: #8A6D9E;">{{ p.category }}</span>
+                  <span class="bm-price">NT$ {{ "{:,}".format(p.price) }}</span>
+                </div>
+                <h3 class="h6 fw-bold mb-1">{{ p.name }}</h3>
+                <p class="small text-muted mb-3 flex-grow-1">{{ p.description }}</p>
+                <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-bm-primary w-100 btn-sm py-2" {% if p.max_qty <= 0 %}disabled{% endif %}>
+                    <i class="bi bi-cart-plus me-1"></i>{% if p.max_qty > 0 %}立即訂購{% else %}原料補貨中{% endif %}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- 4. 全部商品與分類篩選區 -->
+<section id="catalog" class="mb-5">
+  <div class="bm-card p-3 p-md-4 mb-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('index') }}#catalog" class="bm-cat-pill {% if active_category == '全部' %}active{% endif %}">
+            <i class="bi bi-grid"></i>全部商品
+          </a>
+          {% for cat_label in ['蛋糕', '麵包', '伴手禮／禮盒', '餐盒點心', '植蔬商品', '熱門經典'] %}
+          <a href="{{ url_for('index', category=cat_label, q=keyword) }}#catalog" class="bm-cat-pill {% if active_category == cat_label %}active{% endif %}">
+            {{ cat_label }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <form method="get" action="{{ url_for('index') }}#catalog" class="input-group">
+          <input type="hidden" name="category" value="{{ active_category }}">
+          <input type="text" name="q" value="{{ keyword }}" class="form-control border-end-0" placeholder="搜尋麵包、蛋糕、植蔬、禮盒...">
+          <button class="btn btn-bm-secondary" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0" style="color: #4A2C5E;">
+      {% if active_category == '全部' %}全系列手作烘焙{% else %}{{ active_category }}{% endif %}
+      <span class="text-muted fw-normal fs-6 ms-1">（共 {{ products|length }} 款）</span>
+    </h2>
+  </div>
+
+  {% if products %}
+  <div class="row g-4">
+    {% for p in products %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="bm-product-card">
+        <div class="bm-product-img-wrap">
+          <img src="{{ p.image_url }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="{{ p.name }}">
+          <span class="badge position-absolute top-0 start-0 m-2 bm-badge-purple">{{ p.category }}</span>
+          <div class="position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1">
+            <span class="badge {% if p.temp_zone == '常溫' %}badge-temp-room{% elif p.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+              <i class="bi bi-thermometer-half me-1"></i>{{ p.temp_zone }}
+            </span>
+            <form method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}" class="bm-fav-form m-0">
+              <button type="submit" class="bm-fav-btn {% if p.id in favorite_ids %}is-fav{% endif %}" title="加入收藏">
+                <i class="bi {% if p.id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h3 class="h6 fw-bold mb-1">{{ p.name }}</h3>
+          <p class="small text-muted mb-3 flex-grow-1">{{ p.description }}</p>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="bm-price">NT$ {{ "{:,}".format(p.price) }}</span>
+            {% if p.max_qty > 0 %}
+              <span class="badge bm-badge-success rounded-pill">可製作 {{ p.max_qty }} 份</span>
+            {% else %}
+              <span class="badge bm-badge-danger rounded-pill">原料不足</span>
+            {% endif %}
+          </div>
+          <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}" class="d-flex gap-2">
+            <input type="number" name="quantity" value="1" min="1" max="{{ p.max_qty if p.max_qty > 0 else 1 }}" class="form-control form-control-sm text-center" style="width: 68px;">
+            <button type="submit" class="btn btn-bm-primary btn-sm flex-grow-1" {% if p.max_qty <= 0 %}disabled{% endif %}>
+              <i class="bi bi-cart-plus me-1"></i>加入購物車
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bm-card p-5 text-center text-muted">
+    <i class="bi bi-search fs-1 mb-2 d-block" style="color: #8A6D9E;"></i>
+    <p class="mb-2">找不到符合條件的烘焙商品。</p>
+    <a href="{{ url_for('index') }}" class="btn btn-bm-outline btn-sm">顯示全部商品</a>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 5. 門市與備料說明 -->
+<section id="store-info" class="bm-card p-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-4">
+      <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-2">STORE &amp; PREP INFO</span>
+      <h2 class="h5 fw-bold mb-2" style="color: #4A2C5E;">門市與即時備料說明</h2>
+      <p class="small text-muted mb-0">每筆訂單送出時，系統立即依 BOM 配方檢查並保留對應原物料庫存，避免超賣。</p>
+    </div>
+    <div class="col-md-8">
+      <div class="row g-3 small">
+        <div class="col-sm-4">
+          <div class="p-3 rounded-3 h-100" style="background: #F3EEF8;">
+            <div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-thermometer-half me-1"></i>三溫層嚴控</div>
+            <div class="text-muted">常溫、冷藏、冷凍原物料分區儲存，確保鮮奶、鮮奶油與奶油品質。</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="p-3 rounded-3 h-100" style="background: #F3EEF8;">
+            <div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-geo-alt me-1"></i>旗艦門市自取</div>
+            <div class="text-muted">台北市大安區紫韻路 168 號 · 每日 09:00 - 21:00 開放取貨。</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="p-3 rounded-3 h-100" style="background: #F3EEF8;">
+            <div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-coin me-1"></i>會員點數禮遇</div>
+            <div class="text-muted">消費滿 NT$ 30 贈 1 點，結帳可 1:1 折抵，生日當月再享專屬提醒。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

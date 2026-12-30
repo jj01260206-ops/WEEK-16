@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}店員作業台｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-1">STAFF OPERATIONS</span>
+    <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-clipboard2-check me-2"></i>門市店員作業台</h1>
+    <p class="small text-muted mb-0">管理今日訂單進度、檢視系統自動加總的「今日總備料表」，並登記現場銷售與領料扣庫存。</p>
+  </div>
+  <div class="small text-muted">
+    <i class="bi bi-calendar3 me-1"></i>作業日期：<strong>{{ today_str }}</strong>
+  </div>
+</div>
+
+<!-- 訂單作業數量卡片（店員介面不顯示營收金額） -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-warning">
+      <div class="bm-kpi-label">待處理新訂單</div>
+      <div class="bm-kpi-value" style="color: #9C6B10;">{{ status_counts['待處理'] }} <span class="fs-6 fw-normal text-muted">筆</span></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card">
+      <div class="bm-kpi-label">烘焙製作中</div>
+      <div class="bm-kpi-value">{{ status_counts['製作中'] }} <span class="fs-6 fw-normal text-muted">筆</span></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-secondary">
+      <div class="bm-kpi-label">等待顧客取貨</div>
+      <div class="bm-kpi-value" style="color: #8A6D9E;">{{ status_counts['待取貨'] }} <span class="fs-6 fw-normal text-muted">筆</span></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="bm-kpi-card kpi-success">
+      <div class="bm-kpi-label">今日已完成</div>
+      <div class="bm-kpi-value" style="color: #3B8E6C;">{{ status_counts['已完成'] }} <span class="fs-6 fw-normal text-muted">筆</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- 左側：今日與進行中訂單處理 -->
+  <div class="col-lg-7">
+    <div class="bm-card overflow-hidden mb-4">
+      <div class="bm-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-list-task me-1"></i>訂單作業流轉（待處理 → 製作中 → 待取貨 → 已完成）
+        </h2>
+        <span class="badge bm-badge-purple">共 {{ orders|length }} 筆</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm mb-0 small">
+          <thead>
+            <tr>
+              <th>單號 / 時間</th>
+              <th>取貨人與內容</th>
+              <th>狀態</th>
+              <th class="text-end">推進作業</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td>
+                <div class="fw-bold" style="color: #4A2C5E;">{{ o.order_no }}</div>
+                <div class="text-muted" style="font-size: 0.78rem;">{{ o.created_at[5:16] }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ o.customer_name }}（{{ o.pickup_type }}）</div>
+                <div class="text-muted">
+                  {% for it in o['items'] %}
+                    <span class="me-2">{{ it.product_name }} ×{{ it.quantity }}</span>
+                  {% endfor %}
+                </div>
+                {% if o.note %}
+                  <div class="text-muted fst-italic">備註：{{ o.note }}</div>
+                {% endif %}
+                {% if o.needs_approval == 1 and o.is_approved == 0 and o.status == '待處理' %}
+                  <span class="badge bm-badge-warning mt-1"><i class="bi bi-shield-exclamation me-1"></i>大額訂單，需主管核准後方可製作</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if o.status == '待處理' %}
+                  <span class="badge bm-badge-warning">待處理</span>
+                {% elif o.status == '製作中' %}
+                  <span class="badge bm-badge-purple">製作中</span>
+                {% elif o.status == '待取貨' %}
+                  <span class="badge badge-temp-chilled">待取貨</span>
+                {% elif o.status == '已完成' %}
+                  <span class="badge bm-badge-success">已完成</span>
+                {% else %}
+                  <span class="badge bm-badge-danger">已取消</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if o.next_status %}
+                  <form method="post" action="{{ url_for('staff_advance_order', order_id=o.id) }}">
+                    <button type="submit" class="btn btn-bm-primary btn-sm"
+                      {% if o.status == '待處理' and o.needs_approval == 1 and o.is_approved == 0 %}disabled title="須待主管核准"{% endif %}>
+                      轉為「{{ o.next_status }}」<i class="bi bi-arrow-right-short"></i>
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">今日尚無進行中的訂單。</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 今日總備料表（系統自動加總） -->
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-calculator me-1"></i>今日總備料表（自動彙總「待處理＋製作中」訂單）
+        </h2>
+        <span class="badge bm-badge-success">即時計算</span>
+      </div>
+      <div class="p-3">
+        {% if prep_products %}
+        <div class="mb-3">
+          <div class="small fw-bold text-muted mb-2">今日需製作商品加總：</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for pp in prep_products %}
+              <span class="badge bm-badge-purple px-3 py-2 fs-6 fw-semibold">
+                {{ pp.product_name }} × {{ pp.total_qty }} 份
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bm table-sm mb-0 small">
+            <thead>
+              <tr>
+                <th>原物料名稱</th>
+                <th>溫層</th>
+                <th class="text-end">今日訂單配方總需量</th>
+                <th class="text-end">現有剩餘庫存</th>
+                <th class="text-center">庫存燈號</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pi in prep_ingredients %}
+              <tr>
+                <td class="fw-bold">{{ pi.name }}</td>
+                <td>
+                  <span class="badge {% if pi.temp_zone == '常溫' %}badge-temp-room{% elif pi.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+                    {{ pi.temp_zone }}
+                  </span>
+                </td>
+                <td class="text-end fw-bold" style="color: #4A2C5E;">{{ "{:g}".format(pi.total_needed) }} {{ pi.unit }}</td>
+                <td class="text-end">{{ "{:g}".format(pi.stock) }} {{ pi.unit }}</td>
+                <td class="text-center">
+                  {% if pi.stock <= pi.safety_stock %}
+                    <span class="badge bm-badge-danger"><span class="status-dot status-dot-danger"></span>低於安全庫存</span>
+                  {% else %}
+                    <span class="badge bm-badge-success"><span class="status-dot status-dot-success"></span>庫存正常</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0 py-3 text-center">今日目前所有訂單皆已進入待取貨或完成，無待備料項目。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 右側：現場銷售扣庫存 & 現場領料登記 -->
+  <div class="col-lg-5">
+    <!-- 現場銷售依配方扣庫存 -->
+    <div class="bm-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-1" style="color: #4A2C5E;">
+        <i class="bi bi-shop-window me-1"></i>登記現場銷售（依配方自動扣庫存）
+      </h2>
+      <p class="small text-muted mb-3">散客現場購買時快速登記，系統將依商品配方自動扣除原物料並驗證庫存防呆。</p>
+      <form method="post" action="{{ url_for('staff_pos_sale') }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">銷售商品</label>
+          <select name="product_id" class="form-select form-select-sm" required>
+            {% for p in products %}
+              <option value="{{ p.id }}">[{{ p.category }}] {{ p.name }}（NT$ {{ p.price }}）</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-5">
+            <label class="form-label small fw-semibold">數量</label>
+            <input type="number" name="quantity" value="1" min="1" max="50" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-7">
+            <label class="form-label small fw-semibold">備註</label>
+            <input type="text" name="note" class="form-control form-control-sm" placeholder="現場散客購買">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-bm-primary btn-sm w-100 py-2">
+          <i class="bi bi-check2-circle me-1"></i>確認現場銷售並扣庫存
+        </button>
+      </form>
+    </div>
+
+    <!-- 現場領料扣庫存 -->
+    <div class="bm-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-1" style="color: #4A2C5E;">
+        <i class="bi bi-basket2 me-1"></i>登記現場廚房領料
+      </h2>
+      <p class="small text-muted mb-3">烘焙師傅額外領取原物料（如試作、撒粉、裝飾）時登記扣除庫存。</p>
+      <form method="post" action="{{ url_for('staff_requisition') }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">選擇原物料</label>
+          <select name="ingredient_id" class="form-select form-select-sm" required>
+            {% for ing in ingredients %}
+              <option value="{{ ing.id }}">
+                [{{ ing.temp_zone }}] {{ ing.name }}（現有 {{ "{:g}".format(ing.stock) }} {{ ing.unit }}）
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-5">
+            <label class="form-label small fw-semibold">領用數量</label>
+            <input type="number" name="amount" step="0.5" min="0.5" class="form-control form-control-sm" placeholder="例：100" required>
+          </div>
+          <div class="col-7">
+            <label class="form-label small fw-semibold">領料用途</label>
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="例：麵糰整形手粉">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-bm-secondary btn-sm w-100 py-2">
+          <i class="bi bi-box-arrow-up me-1"></i>確認領料扣庫存
+        </button>
+      </form>
+    </div>
+
+    <!-- 最近領料／扣料紀錄 -->
+    <div class="bm-card overflow-hidden">
+      <div class="bm-card-header">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;"><i class="bi bi-clock-history me-1"></i>近期扣料與領料紀錄</h2>
+      </div>
+      <div class="list-group list-group-flush small">
+        {% for log in recent_staff_logs %}
+        <div class="list-group-item d-flex justify-content-between align-items-start py-2">
+          <div>
+            <span class="badge bm-badge-purple me-1">{{ log.log_type }}</span>
+            <strong>{{ log.ingredient_name }}</strong>
+            <div class="text-muted" style="font-size: 0.78rem;">{{ log.reason }} · {{ log.created_at[5:16] }}</div>
+          </div>
+          <span class="fw-bold" style="color: #D64550;">{{ "{:g}".format(log.change_amount) }} {{ log.unit }}</span>
+        </div>
+        {% else %}
+        <div class="p-3 text-center text-muted">尚無紀錄</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

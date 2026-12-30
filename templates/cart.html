@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}購物車與結帳｜紫韻烘焙 BakeryMIS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-bag-heart me-2"></i>我的購物車</h1>
+    <p class="small text-muted mb-0">簡化模擬結帳（不串接真實金流），下單後系統自動依配方保留並扣除對應原物料。</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-bm-outline btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>繼續選購
+  </a>
+</div>
+
+{% if cart_items %}
+<div class="row g-4">
+  <!-- 左側：購物車商品明細 -->
+  <div class="col-lg-8">
+    <div class="bm-card overflow-hidden mb-3">
+      <div class="bm-card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold" style="color: #4A2C5E;">已選購商品（{{ cart_items|length }} 品項）</span>
+        <form method="post" action="{{ url_for('update_cart') }}">
+          <input type="hidden" name="action" value="clear">
+          <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+            <i class="bi bi-trash me-1"></i>清空購物車
+          </button>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bm mb-0">
+          <thead>
+            <tr>
+              <th>商品</th>
+              <th>溫層</th>
+              <th class="text-end">單價</th>
+              <th class="text-center" style="width: 150px;">數量</th>
+              <th class="text-end">小計</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="{{ item.product.image_url }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder_bakery.jpg') }}';" alt="{{ item.product.name }}" style="width: 58px; height: 46px; object-fit: cover; background: #F7F5F9; border-radius: 8px;">
+                  <div>
+                    <div class="fw-bold">{{ item.product.name }}</div>
+                    <div class="small text-muted">{{ item.product.category }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge {% if item.product.temp_zone == '常溫' %}badge-temp-room{% elif item.product.temp_zone == '冷藏' %}badge-temp-chilled{% else %}badge-temp-frozen{% endif %}">
+                  {{ item.product.temp_zone }}
+                </span>
+              </td>
+              <td class="text-end">NT$ {{ "{:,}".format(item.product.price) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('update_cart') }}" class="d-flex justify-content-center gap-1">
+                  <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                  <input type="hidden" name="action" value="set">
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="50" class="form-control form-control-sm text-center" style="width: 64px;">
+                  <button type="submit" class="btn btn-bm-outline btn-sm">更新</button>
+                </form>
+              </td>
+              <td class="text-end fw-bold" style="color: #4A2C5E;">NT$ {{ "{:,}".format(item.subtotal) }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('update_cart') }}">
+                  <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                  <input type="hidden" name="action" value="remove">
+                  <button type="submit" class="btn btn-sm text-danger border-0" title="移除"><i class="bi bi-x-lg"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 配方原物料即時檢核防呆提示 -->
+    <div class="bm-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0" style="color: #4A2C5E;">
+          <i class="bi bi-shield-check me-1"></i>即時配方原物料庫存檢核（防呆機制）
+        </h2>
+        {% if shortages %}
+          <span class="badge bm-badge-danger"><i class="bi bi-exclamation-triangle me-1"></i>部分原物料庫存不足</span>
+        {% else %}
+          <span class="badge bm-badge-success"><i class="bi bi-check-circle me-1"></i>所有原物料皆充足</span>
+        {% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for ing in required_ingredients %}
+          <span class="badge rounded-pill px-3 py-2 {% if ing.stock < ing.needed %}bm-badge-danger{% else %}bm-badge-purple{% endif %}">
+            {{ ing.name }}：需 {{ "{:g}".format(ing.needed) }} {{ ing.unit }}（庫存 {{ "{:g}".format(ing.stock) }} {{ ing.unit }}）
+          </span>
+        {% endfor %}
+      </div>
+      {% if shortages %}
+      <div class="alert alert-danger mt-3 mb-0 small py-2">
+        目前購物車總量超過部分原物料現有庫存，請調降商品數量後再進行結帳。
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 右側：模擬結帳表單 -->
+  <div class="col-lg-4">
+    <div class="bm-card p-4">
+      <h2 class="h5 fw-bold mb-3" style="color: #4A2C5E;">結帳資訊</h2>
+      <div class="d-flex justify-content-between mb-2">
+        <span class="text-muted">商品總計</span>
+        <span class="fw-bold">NT$ {{ "{:,}".format(total_amount) }}</span>
+      </div>
+      {% if current_user %}
+      <div class="d-flex justify-content-between mb-2">
+        <span class="text-muted">點數折抵</span>
+        <span id="discountPreview" class="fw-semibold text-success">- NT$ 0</span>
+      </div>
+      {% endif %}
+      <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+        <span class="text-muted">付款方式</span>
+        <span class="badge bm-badge-purple">門市取貨付款（模擬）</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <span class="fw-bold">應付總金額</span>
+        <span id="finalTotalPreview" class="fs-4 fw-bold" style="color: #4A2C5E;">NT$ {{ "{:,}".format(total_amount) }}</span>
+      </div>
+
+      {% if total_amount >= large_order_threshold %}
+      <div class="alert alert-warning small py-2 mb-3">
+        <i class="bi bi-info-circle me-1"></i>單筆滿 NT$ {{ "{:,}".format(large_order_threshold) }} 屬於大額訂單，送出後將由門市主管優先核准。
+      </div>
+      {% endif %}
+
+      {% if current_user %}
+      {% set max_usable_points = [current_user.points|default(0), total_amount]|min %}
+      <form method="post" action="{{ url_for('checkout') }}">
+        <div class="mb-3 p-3 rounded-3" style="background: #F3EEF8;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="pointsToUse" class="form-label small fw-bold mb-0" style="color: #4A2C5E;">
+              <i class="bi bi-coin me-1"></i>會員點數折抵（1 點 = NT$ 1）
+            </label>
+            <span class="badge bm-badge-purple">可用 {{ current_user.points|default(0) }} 點</span>
+          </div>
+          <input type="number" id="pointsToUse" name="points_to_use" value="0" min="0" max="{{ max_usable_points }}"
+                 data-subtotal="{{ total_amount }}" data-max-points="{{ max_usable_points }}"
+                 class="form-control form-control-sm mt-1">
+          <div class="form-text small">本次最高可折抵 {{ max_usable_points }} 點（不可超過現有點數或訂單總額）。</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">取貨人姓名</label>
+          <input type="text" name="customer_name" class="form-control" value="{{ current_user.full_name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">聯絡電話</label>
+          <input type="text" name="phone" class="form-control" value="{{ current_user.phone|default('') }}" placeholder="例：0912-345-678" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">取貨方式</label>
+          <select name="pickup_type" class="form-select">
+            <option value="門市自取">門市自取</option>
+            <option value="預約外帶">預約外帶</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">訂單備註（選填）</label>
+          <textarea name="note" rows="2" class="form-control" placeholder="例如：需要切片、蠟燭或預計取貨時間"></textarea>
+        </div>
+        <button type="submit" class="btn btn-bm-primary w-100 py-2" {% if shortages %}disabled{% endif %}>
+          <i class="bi bi-check2-circle me-1"></i>確認送出訂單（自動扣庫存）
+        </button>
+      </form>
+      {% else %}
+      <div class="alert alert-info small">
+        請先登入或免費註冊顧客會員，系統會完整保留您的購物車商品。
+      </div>
+      <a href="{{ url_for('login', next=url_for('view_cart')) }}" class="btn btn-bm-primary w-100 py-2">
+        <i class="bi bi-box-arrow-in-right me-1"></i>前往登入結帳
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="bm-card p-5 text-center">
+  <i class="bi bi-bag-x fs-1 d-block mb-3" style="color: #8A6D9E;"></i>
+  <h2 class="h5 fw-bold mb-2">您的購物車目前是空的</h2>
+  <p class="text-muted small mb-4">逛逛每日新鮮出爐的手作麵包、蛋糕與典雅禮盒吧！</p>
+  <a href="{{ url_for('index') }}" class="btn btn-bm-primary px-4">前往線上商城</a>
+</div>
+{% endif %}
+{% endblock %}
