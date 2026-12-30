@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>紫韻烘焙 BakeryMIS｜線上電商與前後台展示網站</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+  <!-- 1. 頂部防詐／預訂提醒公告條 -->
+  <div class="bm-announcement py-2 px-3 text-center">
+    <div class="container d-flex flex-wrap justify-content-center align-items-center gap-2">
+      <span><i class="bi bi-megaphone-fill me-1"></i><strong>防詐提醒：</strong>紫韻烘焙不會以電話要求操作 ATM 或提供金融資訊。</span>
+      <span class="d-none d-md-inline opacity-50">|</span>
+      <span><i class="bi bi-truck me-1"></i>滿 NT$ 1,200 享免運 · GitHub Pages 互動展示版（資料即時暫存於瀏覽器）</span>
+    </div>
+  </div>
+
+  <!-- 2. 中層置中品牌 Logo ＋ 右上 3 圖示（會員／購物車／搜尋） -->
+  <header class="bm-header-main py-3">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-4 d-flex align-items-center gap-2">
+          <div class="dropdown">
+            <button class="btn btn-sm btn-bm-outline rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-badge me-1"></i><span id="roleBadgeLabel">顧客會員</span>
+            </button>
+            <ul class="dropdown-menu shadow-sm border-0 mt-2">
+              <li class="px-3 py-1 small text-muted">切換體驗 4 角色視角</li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button class="dropdown-item py-2" onclick="switchRole('customer')"><i class="bi bi-bag-heart me-2"></i>顧客前台（購物／會員）</button></li>
+              <li><button class="dropdown-item py-2" onclick="switchRole('staff')"><i class="bi bi-clipboard2-check me-2"></i>店員作業台（訂單／備料）</button></li>
+              <li><button class="dropdown-item py-2" onclick="switchRole('manager')"><i class="bi bi-box-seam me-2"></i>主管庫存管理（溫層／警示）</button></li>
+              <li><button class="dropdown-item py-2" onclick="switchRole('admin')"><i class="bi bi-graph-up-arrow me-2"></i>老闆決策中心（圖表／營收）</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-4 text-center">
+          <a class="bm-brand-logo justify-content-center" href="#top" onclick="showMainView('shop')">
+            <span class="bm-brand-emblem"><i class="bi bi-cake2-fill"></i></span>
+            <span class="text-start lh-sm">
+              <span class="d-block fw-bold fs-5" style="letter-spacing: 0.08em;">紫韻烘焙</span>
+              <span class="d-none d-sm-block" style="font-size: 0.65rem; letter-spacing: 0.16em; color: #8A6D9E;">BAKERY MIS</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="col-4 d-flex justify-content-end align-items-center gap-2">
+          <button class="bm-icon-btn" type="button" onclick="openMemberModal()" title="會員中心">
+            <i class="bi bi-person-fill"></i>
+          </button>
+          <button class="bm-icon-btn" type="button" onclick="openCartModal()" title="購物車">
+            <i class="bi bi-bag"></i>
+            <span id="cartBadge" class="bm-icon-badge">0</span>
+          </button>
+          <button class="bm-icon-btn" type="button" data-bs-toggle="modal" data-bs-target="#searchModal" title="搜尋商品">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. 單行分類導覽列 -->
+  <nav class="bm-cat-nav" aria-label="商品分類導覽">
+    <div class="container">
+      <ul class="bm-cat-nav-list">
+        <li><a class="bm-cat-nav-link active" href="#catalog" onclick="filterCategory('全部', this)">全部商品</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('蛋糕', this)">蛋糕</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('麵包', this)">麵包</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('伴手禮／禮盒', this)">伴手禮／禮盒</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('餐盒點心', this)">餐盒點心</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('植蔬商品', this)">植蔬商品</a></li>
+        <li><a class="bm-cat-nav-link" href="#catalog" onclick="filterCategory('熱門經典', this)">熱門經典</a></li>
+        <li><a class="bm-cat-nav-link" href="#store-info" onclick="showMainView('shop')">門市與備料說明</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Toast 通知 -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="bmToast" class="toast align-items-center text-white border-0" style="background: #4A2C5E;" role="alert">
+      <div class="d-flex">
+        <div id="bmToastBody" class="toast-body">已加入購物車！</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container py-4 pb-5">
+    <!-- ==================== 顧客前台 View ==================== -->
+    <div id="view-shop">
+      <!-- 主視覺輪播 Banner -->
+      <section id="bmHeroCarousel" class="carousel slide bm-hero-carousel mb-5" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#bmHeroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="bm-carousel-slide bm-carousel-slide-1 p-4 p-lg-5 d-flex align-items-center">
+              <div class="row align-items-center g-4 w-100 mx-0">
+                <div class="col-lg-7">
+                  <span class="bm-hero-pill mb-3">SEASONAL SIGNATURE · 主打蛋糕限定</span>
+                  <h1 class="display-6 fw-bold mt-2 mb-3">
+                    紫韻手作烘焙坊<br>
+                    <span class="fs-4 fw-normal opacity-90">將純粹奶油與自然麥香，揉進每個日常時刻</span>
+                  </h1>
+                  <p class="mb-4 opacity-75" style="max-width: 540px;">
+                    精選牧場雞蛋、無鹽發酵奶油與法國醇厚可可，結合即時配方原物料追蹤與三溫層保鮮管理，確保每一份出爐點心新鮮安心。
+                  </p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <a href="#catalog" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+                      <i class="bi bi-bag-plus me-1"></i>立即選購點心
+                    </a>
+                    <button type="button" class="btn btn-outline-light fw-semibold px-4 py-2 rounded-pill" onclick="switchRole('admin')">
+                      <i class="bi bi-graph-up-arrow me-1"></i>切換老闆 Dashboard
+                    </button>
+                  </div>
+                </div>
+                <div class="col-lg-5 text-center">
+                  <img src="static/images/placeholder_bakery.jpg" alt="紫韻烘焙主視覺" class="img-fluid rounded-4 shadow" style="max-height: 240px; width: 100%; object-fit: cover;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="bm-carousel-slide bm-carousel-slide-2 p-4 p-lg-5 d-flex align-items-center">
+              <div class="row align-items-center g-4 w-100 mx-0">
+                <div class="col-lg-7">
+                  <span class="bm-hero-pill mb-3">GIFT COLLECTION · 質感伴手禮盒</span>
+                  <h2 class="display-6 fw-bold mt-2 mb-3">
+                    紫韻經典雙享禮盒<br>
+                    <span class="fs-4 fw-normal opacity-90">單筆滿 NT$ 1,200 享免運優惠</span>
+                  </h2>
+                  <p class="mb-4 opacity-75" style="max-width: 540px;">
+                    典雅紫色禮盒盛裝奶油磅蛋糕與手工餅乾，會員下單每 NT$ 30 回饋 1 點，結帳可即時折抵現金。
+                  </p>
+                  <a href="#catalog" onclick="filterCategory('伴手禮／禮盒')" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+                    <i class="bi bi-gift me-1"></i>逛逛伴手禮盒
+                  </a>
+                </div>
+                <div class="col-lg-5 text-center">
+                  <img src="static/images/categories/gift_boxes.jpg" alt="紫韻經典雙享禮盒" class="img-fluid rounded-4 shadow" style="max-height: 230px; width: 100%; object-fit: cover;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="bm-carousel-slide bm-carousel-slide-3 p-4 p-lg-5 d-flex align-items-center">
+              <div class="row align-items-center g-4 w-100 mx-0">
+                <div class="col-lg-7">
+                  <span class="bm-hero-pill mb-3">PLANT-BASED · 純植蔬烘焙新系列</span>
+                  <h2 class="display-6 fw-bold mt-2 mb-3">
+                    植蔬燕麥奶吐司<br>
+                    <span class="fs-4 fw-normal opacity-90">無蛋奶也能擁有雲朵般柔軟拉絲口感</span>
+                  </h2>
+                  <p class="mb-4 opacity-75" style="max-width: 540px;">
+                    嚴選植物性燕麥奶與冷壓初榨橄欖油低溫發酵，輕盈無負擔的每日早餐提案。
+                  </p>
+                  <a href="#catalog" onclick="filterCategory('植蔬商品')" class="btn btn-light fw-bold px-4 py-2 rounded-pill" style="color: #4A2C5E;">
+                    <i class="bi bi-leaf me-1"></i>探索植蔬商品
+                  </a>
+                </div>
+                <div class="col-lg-5 text-center">
+                  <img src="static/images/categories/plant_based.jpg" alt="植蔬燕麥奶吐司" class="img-fluid rounded-4 shadow" style="max-height: 230px; width: 100%; object-fit: cover;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#bmHeroCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#bmHeroCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+      </section>
+
+      <!-- 6 欄橫向分類捷徑 -->
+      <section class="mb-5">
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+          <div class="col"><a href="#catalog" onclick="filterCategory('蛋糕')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/cakes.jpg" alt="蛋糕"></div><div class="bm-shortcut-title">蛋糕</div><div class="bm-shortcut-en">CAKES</div></a></div>
+          <div class="col"><a href="#catalog" onclick="filterCategory('麵包')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/bread.jpg" alt="麵包"></div><div class="bm-shortcut-title">麵包</div><div class="bm-shortcut-en">ARTISAN BREAD</div></a></div>
+          <div class="col"><a href="#catalog" onclick="filterCategory('伴手禮／禮盒')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/gift_boxes.jpg" alt="伴手禮／禮盒"></div><div class="bm-shortcut-title">伴手禮／禮盒</div><div class="bm-shortcut-en">GIFT BOXES</div></a></div>
+          <div class="col"><a href="#catalog" onclick="filterCategory('餐盒點心')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/pastry_boxes.jpg" alt="餐盒點心"></div><div class="bm-shortcut-title">餐盒點心</div><div class="bm-shortcut-en">PASTRY &amp; BOXES</div></a></div>
+          <div class="col"><a href="#catalog" onclick="filterCategory('植蔬商品')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/plant_based.jpg" alt="植蔬商品"></div><div class="bm-shortcut-title">植蔬商品</div><div class="bm-shortcut-en">PLANT-BASED</div></a></div>
+          <div class="col"><a href="#catalog" onclick="filterCategory('熱門經典')" class="bm-shortcut-card"><div class="bm-shortcut-thumb"><img src="static/images/categories/best_sellers.jpg" alt="熱門經典"></div><div class="bm-shortcut-title">熱門經典</div><div class="bm-shortcut-en">BEST SELLERS</div></a></div>
+        </div>
+      </section>
+
+      <!-- 全系列商品區 -->
+      <section id="catalog" class="mb-5">
+        <div class="bm-card p-3 p-md-4 mb-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-8">
+              <div id="catPills" class="d-flex flex-wrap gap-2"></div>
+            </div>
+            <div class="col-lg-4">
+              <div class="input-group">
+                <input type="text" id="catalogSearchInput" class="form-control border-end-0" placeholder="搜尋麵包、蛋糕、植蔬、禮盒..." oninput="renderCatalog()">
+                <button class="btn btn-bm-secondary" type="button" onclick="renderCatalog()"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 id="catalogTitle" class="h5 fw-bold mb-0" style="color: #4A2C5E;">全系列手作烘焙</h2>
+          <span id="catalogCount" class="text-muted small"></span>
+        </div>
+
+        <div id="productGrid" class="row g-4"></div>
+      </section>
+
+      <!-- 門市與備料說明 -->
+      <section id="store-info" class="bm-card p-4">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-4">
+            <span class="badge bm-badge-purple rounded-pill px-3 py-1 mb-2">STORE &amp; PREP INFO</span>
+            <h2 class="h5 fw-bold mb-2" style="color: #4A2C5E;">門市與即時備料說明</h2>
+            <p class="small text-muted mb-0">每筆訂單送出時，系統立即依 BOM 配方檢查並保留對應原物料庫存，避免超賣。</p>
+          </div>
+          <div class="col-md-8">
+            <div class="row g-3 small">
+              <div class="col-sm-4"><div class="p-3 rounded-3 h-100" style="background: #F3EEF8;"><div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-thermometer-half me-1"></i>三溫層嚴控</div><div class="text-muted">常溫、冷藏、冷凍原物料分區儲存，確保鮮奶、鮮奶油與奶油品質。</div></div></div>
+              <div class="col-sm-4"><div class="p-3 rounded-3 h-100" style="background: #F3EEF8;"><div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-geo-alt me-1"></i>旗艦門市自取</div><div class="text-muted">台北市大安區紫韻路 168 號 · 每日 09:00 - 21:00 開放取貨。</div></div></div>
+              <div class="col-sm-4"><div class="p-3 rounded-3 h-100" style="background: #F3EEF8;"><div class="fw-bold mb-1" style="color: #4A2C5E;"><i class="bi bi-coin me-1"></i>會員點數禮遇</div><div class="text-muted">消費滿 NT$ 30 贈 1 點，結帳可 1:1 折抵，生日當月享專屬禮遇。</div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 後台角色展示 View (店員/主管/老闆) ==================== -->
+    <div id="view-backoffice" class="d-none"></div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bm-footer py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div><strong style="color: #4A2C5E;">紫韻手作烘焙 BakeryMIS</strong> · GitHub Pages 線上展示版</div>
+      <div class="small">
+        完整 Python Flask + SQLite3 後端請見
+        <a href="https://github.com/jj01260206-ops/WEEK-16" target="_blank" style="color: #4A2C5E;" class="fw-semibold">GitHub 原始碼與 run.bat</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 搜尋 Modal -->
+  <div class="modal fade" id="searchModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" style="color: #4A2C5E;"><i class="bi bi-search me-2"></i>搜尋手作烘焙商品</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <input type="text" id="modalSearchInput" class="form-control" placeholder="輸入品名或關鍵字（如：戚風、吐司、植蔬、禮盒）">
+            <button class="btn btn-bm-primary" type="button" onclick="applyModalSearch()">搜尋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 購物車與結帳 Modal -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header" style="background: #F3EEF8;">
+          <h5 class="modal-title fw-bold" style="color: #4A2C5E;"><i class="bi bi-bag-heart me-2"></i>我的購物車與結帳</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div id="cartModalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 會員中心 Modal -->
+  <div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header text-white" style="background: linear-gradient(125deg, #4A2C5E, #714F8A);">
+          <h5 class="modal-title fw-bold"><i class="bi bi-person-badge me-2"></i>紫韻會員中心</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div id="memberModalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左下角客服氣球與右下角回到頂部 -->
+  <button id="bmCsBtn" type="button" class="bm-cs-fab"><i class="bi bi-chat-dots-fill"></i><span>紫韻客服</span></button>
+  <div id="bmCsPanel" class="bm-cs-panel">
+    <div class="p-3 text-white d-flex justify-content-between align-items-center" style="background: #4A2C5E;">
+      <div class="fw-bold small"><i class="bi bi-headset me-1"></i>紫韻烘焙小幫手</div>
+      <button id="bmCsClose" type="button" class="btn-close btn-close-white btn-sm"></button>
+    </div>
+    <div class="p-3 small">
+      <p class="mb-2 fw-semibold" style="color: #4A2C5E;">您好！歡迎體驗紫韻烘焙線上系統</p>
+      <ul class="list-unstyled mb-3 text-muted d-grid gap-2">
+        <li><i class="bi bi-clock me-1 text-primary"></i>營業與取貨：每日 09:00 - 21:00</li>
+        <li><i class="bi bi-truck me-1 text-success"></i>滿額免運：單筆滿 NT$ 1,200 免運</li>
+        <li><i class="bi bi-gift me-1 text-warning"></i>點數回饋：消費 NT$ 30 贈 1 點（1 點折 1 元）</li>
+      </ul>
+      <button class="btn btn-bm-primary btn-sm w-100" onclick="openMemberModal()">開啟會員中心／訂單查詢</button>
+    </div>
+  </div>
+  <button id="bmTopBtn" type="button" class="bm-top-fab" title="回到頂部"><i class="bi bi-arrow-up"></i></button>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "原味海綿蛋糕", category: "蛋糕", price: 320, temp_zone: "冷藏", is_featured: true, is_vegan: false, max_qty: 10, image: "static/images/products/sponge_cake.jpg", desc: "嚴選牧場新鮮雞蛋與日本低筋麵粉慢火烘焙，口感輕盈細緻、蛋香馥郁。" },
+      { id: 2, name: "巧克力戚風蛋糕", category: "蛋糕", price: 380, temp_zone: "冷藏", is_featured: true, is_vegan: false, max_qty: 10, image: "static/images/products/choco_chiffon.jpg", desc: "法國醇厚可可粉拌入雲朵般綿密戚風體，佐以微甜動物性鮮奶油。" },
+      { id: 3, name: "奶油磅蛋糕", category: "餐盒點心", price: 260, temp_zone: "常溫", is_featured: false, is_vegan: false, max_qty: 14, image: "static/images/products/pound_cake.jpg", desc: "黃金比例法國無鹽奶油打發，扎實濕潤、每一口都散發濃郁奶香。" },
+      { id: 4, name: "經典原味餅乾", category: "餐盒點心", price: 180, temp_zone: "常溫", is_featured: true, is_vegan: false, max_qty: 20, image: "static/images/products/butter_cookies.jpg", desc: "手工擠花烘烤至金黃酥脆，純粹奶油與細砂糖交織的午後必備茶點。" },
+      { id: 5, name: "鮮奶油水果杯", category: "餐盒點心", price: 145, temp_zone: "冷藏", is_featured: true, is_vegan: false, max_qty: 9, image: "static/images/products/fruit_cup.jpg", desc: "鬆軟海綿蛋糕層疊北海道風味鮮奶油與當季鮮果，清爽不膩口。" },
+      { id: 6, name: "奶油小餐包", category: "麵包", price: 110, temp_zone: "常溫", is_featured: false, is_vegan: false, max_qty: 8, image: "static/images/products/butter_rolls.jpg", desc: "使用高筋麵粉與純鮮奶低溫發酵，內餡包裹微融奶油，出爐香氣撲鼻。" },
+      { id: 7, name: "濃厚鮮奶吐司", category: "麵包", price: 150, temp_zone: "常溫", is_featured: false, is_vegan: false, max_qty: 6, image: "static/images/products/milk_toast.jpg", desc: "100% 純鮮奶取代水分揉製，加入鮮奶油增添柔韌拉絲口感。" },
+      { id: 8, name: "紫韻經典雙享禮盒", category: "伴手禮／禮盒", price: 580, temp_zone: "常溫", is_featured: true, is_vegan: false, max_qty: 12, image: "static/images/products/gift_box.jpg", desc: "典雅紫色禮盒盛裝奶油磅蛋糕與雙色手工餅乾，送禮體面首選。" },
+      { id: 9, name: "植蔬燕麥奶吐司", category: "麵包", price: 165, temp_zone: "常溫", is_featured: true, is_vegan: true, max_qty: 7, image: "static/images/products/vegan_oat_toast.jpg", desc: "純植物性配方！以濃醇燕麥奶與冷壓初榨橄欖油揉製，無蛋奶也柔軟拉絲。" }
+    ];
+
+    const DEFAULT_STATE = {
+      cart: {},
+      favorites: [1, 8],
+      points: 250,
+      orders: [
+        { no: "BM20261230001", date: "2026-12-30 09:15", total: 560, discount: 0, status: "已完成", items: [{ id: 7, name: "濃厚鮮奶吐司", qty: 2, price: 150 }, { id: 3, name: "奶油磅蛋糕", qty: 1, price: 260 }] },
+        { no: "BM20261230002", date: "2026-12-30 10:30", total: 670, discount: 0, status: "製作中", items: [{ id: 2, name: "巧克力戚風蛋糕", qty: 1, price: 380 }, { id: 5, name: "鮮奶油水果杯", qty: 2, price: 145 }] },
+        { no: "BM20261230003", date: "2026-12-30 11:20", total: 500, discount: 0, status: "待處理", items: [{ id: 1, name: "原味海綿蛋糕", qty: 1, price: 320 }, { id: 4, name: "經典原味餅乾", qty: 1, price: 180 }] }
+      ],
+      ingredients: [
+        { name: "低筋麵粉", zone: "常溫", stock: 5200, safety: 3000, unit: "g", days: 60 },
+        { name: "高筋麵粉", zone: "常溫", stock: 1800, safety: 2500, unit: "g", days: 50 },
+        { name: "無鹽奶油", zone: "冷凍", stock: 4500, safety: 2000, unit: "g", days: 75 },
+        { name: "雞蛋", zone: "冷藏", stock: 42, safety: 60, unit: "顆", days: 6 },
+        { name: "細砂糖", zone: "常溫", stock: 6000, safety: 2000, unit: "g", days: 180 },
+        { name: "鮮奶", zone: "冷藏", stock: 4800, safety: 3000, unit: "ml", days: 4 },
+        { name: "動物性鮮奶油", zone: "冷藏", stock: 1100, safety: 1500, unit: "ml", days: 5 },
+        { name: "可可粉", zone: "常溫", stock: 1600, safety: 800, unit: "g", days: 95 }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem("bakery_mis_gh_state") || "null") || structuredClone(DEFAULT_STATE);
+    let activeCategory = "全部";
+    let currentRole = "customer";
+
+    function saveState() {
+      localStorage.setItem("bakery_mis_gh_state", JSON.stringify(state));
+      updateCartBadge();
+    }
+
+    function showToast(msg) {
+      document.getElementById("bmToastBody").textContent = msg;
+      bootstrap.Toast.getOrCreateInstance(document.getElementById("bmToast")).show();
+    }
+
+    function tempBadgeClass(z) {
+      return z === "常溫" ? "badge-temp-room" : z === "冷藏" ? "badge-temp-chilled" : "badge-temp-frozen";
+    }
+
+    function updateCartBadge() {
+      const total = Object.values(state.cart).reduce((a, b) => a + b, 0);
+      document.getElementById("cartBadge").textContent = total;
+    }
+
+    function filterCategory(cat, linkEl) {
+      showMainView("shop");
+      activeCategory = cat;
+      document.querySelectorAll(".bm-cat-nav-link").forEach(a => a.classList.remove("active"));
+      if (linkEl) linkEl.classList.add("active");
+      renderCatalog();
+    }
+
+    function applyModalSearch() {
+      const q = document.getElementById("modalSearchInput").value.trim();
+      document.getElementById("catalogSearchInput").value = q;
+      bootstrap.Modal.getInstance(document.getElementById("searchModal")).hide();
+      showMainView("shop");
+      renderCatalog();
+      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderCatalog() {
+      const cats = ["全部", "蛋糕", "麵包", "伴手禮／禮盒", "餐盒點心", "植蔬商品", "熱門經典"];
+      document.getElementById("catPills").innerHTML = cats.map(c =>
+        `<button type="button" class="bm-cat-pill ${activeCategory === c ? "active" : ""}" onclick="filterCategory('${c}')">${c === "全部" ? '<i class="bi bi-grid"></i>全部商品' : c}</button>`
+      ).join("");
+
+      const kw = (document.getElementById("catalogSearchInput").value || "").trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = activeCategory === "全部"
+          || (activeCategory === "植蔬商品" ? p.is_vegan : activeCategory === "熱門經典" ? p.is_featured : p.category === activeCategory);
+        const matchKw = !kw || p.name.toLowerCase().includes(kw) || p.desc.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      document.getElementById("catalogTitle").textContent = activeCategory === "全部" ? "全系列手作烘焙" : activeCategory;
+      document.getElementById("catalogCount").textContent = `共 ${filtered.length} 款`;
+
+      document.getElementById("productGrid").innerHTML = filtered.length ? filtered.map(p => {
+        const isFav = state.favorites.includes(p.id);
+        return `
+          <div class="col-sm-6 col-lg-3">
+            <div class="bm-product-card">
+              <div class="bm-product-img-wrap">
+                <img src="${p.image}" onerror="this.onerror=null;this.src='static/images/placeholder_bakery.jpg';" alt="${p.name}">
+                <span class="badge position-absolute top-0 start-0 m-2 bm-badge-purple">${p.category}</span>
+                <div class="position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1">
+                  <span class="badge ${tempBadgeClass(p.temp_zone)}"><i class="bi bi-thermometer-half me-1"></i>${p.temp_zone}</span>
+                  <button type="button" class="bm-fav-btn ${isFav ? "is-fav" : ""}" onclick="toggleFav(${p.id})" title="收藏商品">
+                    <i class="bi ${isFav ? "bi-heart-fill" : "bi-heart"}"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <h3 class="h6 fw-bold mb-1">${p.name}</h3>
+                <p class="small text-muted mb-3 flex-grow-1">${p.desc}</p>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="bm-price">NT$ ${p.price.toLocaleString()}</span>
+                  <span class="badge bm-badge-success rounded-pill">可製作 ${p.max_qty} 份</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <input id="qty-${p.id}" type="number" value="1" min="1" max="${p.max_qty}" class="form-control form-control-sm text-center" style="width: 68px;">
+                  <button type="button" class="btn btn-bm-primary btn-sm flex-grow-1" onclick="addToCart(${p.id})">
+                    <i class="bi bi-cart-plus me-1"></i>加入購物車
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="col-12"><div class="bm-card p-5 text-center text-muted">找不到符合條件的烘焙商品。</div></div>`;
+    }
+
+    function toggleFav(pid) {
+      const idx = state.favorites.indexOf(pid);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast("已從收藏清單移除");
+      } else {
+        state.favorites.push(pid);
+        showToast("已加入會員收藏清單！");
+      }
+      saveState();
+      renderCatalog();
+    }
+
+    function addToCart(pid, customQty) {
+      const input = document.getElementById(`qty-${pid}`);
+      const qty = customQty || Math.max(1, parseInt(input ? input.value : "1", 10) || 1);
+      state.cart[pid] = (state.cart[pid] || 0) + qty;
+      saveState();
+      const prod = PRODUCTS.find(p => p.id === pid);
+      showToast(`已將「${prod.name}」× ${qty} 加入購物車`);
+    }
+
+    function openCartModal() {
+      const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+      const body = document.getElementById("cartModalBody");
+      if (!entries.length) {
+        body.innerHTML = `<div class="text-center py-5 text-muted"><i class="bi bi-bag fs-1 d-block mb-2" style="color:#8A6D9E;"></i>購物車目前是空的，快去挑選烘焙點心吧！</div>`;
+      } else {
+        let subtotal = 0;
+        const rows = entries.map(([pid, qty]) => {
+          const p = PRODUCTS.find(x => x.id === Number(pid));
+          const sub = p.price * qty;
+          subtotal += sub;
+          return `<tr>
+            <td><div class="d-flex align-items-center gap-2"><img src="${p.image}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;"><strong>${p.name}</strong></div></td>
+            <td><span class="badge ${tempBadgeClass(p.temp_zone)}">${p.temp_zone}</span></td>
+            <td class="text-end">NT$ ${p.price}</td>
+            <td class="text-center">${qty}</td>
+            <td class="text-end fw-bold">NT$ ${sub.toLocaleString()}</td>
+            <td class="text-end"><button class="btn btn-sm text-danger" onclick="removeFromCart(${p.id})"><i class="bi bi-x-lg"></i></button></td>
+          </tr>`;
+        }).join("");
+        const maxPts = Math.min(state.points, subtotal);
+        body.innerHTML = `
+          <div class="table-responsive mb-3"><table class="table align-middle mb-0"><thead><tr><th>商品</th><th>溫層</th><th class="text-end">單價</th><th class="text-center">數量</th><th class="text-end">小計</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+          <div class="p-3 rounded-3 mb-3" style="background:#F3EEF8;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="small fw-bold" style="color:#4A2C5E;"><i class="bi bi-coin me-1"></i>會員點數折抵（目前可用 ${state.points} 點，1 點 = NT$ 1）</label>
+              <span class="fw-bold" style="color:#4A2C5E;">小計 NT$ ${subtotal.toLocaleString()}</span>
+            </div>
+            <input id="demoPointsInput" type="number" class="form-control form-control-sm" value="0" min="0" max="${maxPts}" oninput="updateDemoTotal(${subtotal}, ${maxPts})">
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="small text-muted">本次最高折抵 ${maxPts} 點</span>
+              <span class="fs-5 fw-bold" style="color:#4A2C5E;">應付：<span id="demoFinalTotal">NT$ ${subtotal.toLocaleString()}</span></span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearCart()">清空</button>
+            <button class="btn btn-bm-primary" onclick="submitDemoCheckout(${subtotal}, ${maxPts})"><i class="bi bi-check2-circle me-1"></i>確認送出訂單</button>
+          </div>`;
+      }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("cartModal")).show();
+    }
+
+    function updateDemoTotal(subtotal, maxPts) {
+      const inp = document.getElementById("demoPointsInput");
+      let val = parseInt(inp.value || "0", 10) || 0;
+      if (val < 0) val = 0;
+      if (val > maxPts) val = maxPts;
+      inp.value = val;
+      document.getElementById("demoFinalTotal").textContent = "NT$ " + (subtotal - val).toLocaleString();
+    }
+
+    function removeFromCart(pid) { delete state.cart[pid]; saveState(); openCartModal(); }
+    function clearCart() { state.cart = {}; saveState(); openCartModal(); }
+
+    function submitDemoCheckout(subtotal, maxPts) {
+      const pts = Math.min(maxPts, Math.max(0, parseInt(document.getElementById("demoPointsInput").value || "0", 10) || 0));
+      const finalTotal = subtotal - pts;
+      const items = Object.entries(state.cart).filter(([, q]) => q > 0).map(([pid, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(pid));
+        return { id: p.id, name: p.name, qty, price: p.price };
+      });
+      const no = "BM" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + String(state.orders.length + 1).padStart(3, "0");
+      state.orders.unshift({ no, date: new Date().toLocaleString("zh-TW"), total: finalTotal, discount: pts, status: "待處理", items });
+      const earned = Math.max(1, Math.floor(finalTotal / 30));
+      state.points = state.points - pts + earned;
+      state.cart = {};
+      saveState();
+      bootstrap.Modal.getInstance(document.getElementById("cartModal")).hide();
+      showToast(`訂單 ${no} 已送出！（回饋 ${earned} 點）`);
+      openMemberModal();
+    }
+
+    function openMemberModal() {
+      const favHtml = state.favorites.length ? state.favorites.map(fid => {
+        const p = PRODUCTS.find(x => x.id === fid);
+        return p ? `<div class="col-6 col-md-4"><div class="bm-card p-2 h-100"><img src="${p.image}" class="w-100 rounded mb-2" style="aspect-ratio:4/3;object-fit:cover;"><div class="small fw-bold">${p.name}</div><div class="small text-muted mb-2">NT$ ${p.price}</div><button class="btn btn-bm-primary btn-sm w-100" onclick="addToCart(${p.id}, 1)">加入購物車</button></div></div>` : "";
+      }).join("") : `<div class="text-muted small">尚未收藏商品。</div>`;
+
+      const ordersHtml = state.orders.map((o, idx) => `
+        <div class="bm-card p-3 mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong style="color:#4A2C5E;">${o.no}</strong>
+            <span class="badge ${o.status === "已完成" ? "bm-badge-success" : o.status === "已取消" ? "bm-badge-danger" : "bm-badge-warning"}">${o.status}</span>
+          </div>
+          <div class="small text-muted mb-2">${o.items.map(i => `${i.name} × ${i.qty}`).join("、")} ${o.discount ? `（點數折抵 NT$ ${o.discount}）` : ""}</div>
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>實付 NT$ ${o.total.toLocaleString()}</strong>
+            <div class="d-flex gap-2">
+              <button class="btn btn-bm-primary btn-sm" onclick="reorder(${idx})"><i class="bi bi-arrow-repeat me-1"></i>再買一次</button>
+              ${o.status === "待處理" ? `<button class="btn btn-outline-danger btn-sm" onclick="cancelOrder(${idx})">待處理取消</button>` : ""}
+            </div>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("memberModalBody").innerHTML = `
+        <div class="p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center" style="background:#F3EEF8;">
+          <div><span class="badge me-2" style="background:#E5A93C;color:#2D2335;">紫韻金卡</span><strong>王小美（示範顧客）</strong><div class="small text-danger mt-1"><i class="bi bi-cake2-fill me-1"></i>12 月壽星專屬禮遇中！</div></div>
+          <div class="text-end"><div class="small text-muted">可用點數</div><div class="fs-4 fw-bold" style="color:#4A2C5E;">${state.points} 點</div></div>
+        </div>
+        <h6 class="fw-bold" style="color:#4A2C5E;">歷史訂單</h6>
+        <div class="mb-3">${ordersHtml}</div>
+        <h6 class="fw-bold" style="color:#4A2C5E;">收藏清單（${state.favorites.length}）</h6>
+        <div class="row g-2">${favHtml}</div>`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("memberModal")).show();
+    }
+
+    function reorder(idx) {
+      state.orders[idx].items.forEach(i => { state.cart[i.id] = (state.cart[i.id] || 0) + i.qty; });
+      saveState();
+      bootstrap.Modal.getInstance(document.getElementById("memberModal")).hide();
+      openCartModal();
+    }
+
+    function cancelOrder(idx) {
+      state.orders[idx].status = "已取消";
+      state.points += (state.orders[idx].discount || 0);
+      saveState();
+      openMemberModal();
+      showToast("訂單已取消並回補點數！");
+    }
+
+    function showMainView(mode) {
+      document.getElementById("view-shop").classList.toggle("d-none", mode !== "shop");
+      document.getElementById("view-backoffice").classList.toggle("d-none", mode === "shop");
+    }
+
+    function switchRole(role) {
+      currentRole = role;
+      const labels = { customer: "顧客會員", staff: "門市店員", manager: "門市主管", admin: "品牌老闆" };
+      document.getElementById("roleBadgeLabel").textContent = labels[role];
+      if (role === "customer") { showMainView("shop"); return; }
+
+      showMainView("backoffice");
+      const bo = document.getElementById("view-backoffice");
+      if (role === "staff") {
+        const nextMap = { "待處理": "製作中", "製作中": "待取貨", "待取貨": "已完成" };
+        bo.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold" style="color:#4A2C5E;"><i class="bi bi-clipboard2-check me-2"></i>店員作業台（訂單流轉與備料）</h1>
+            <button class="btn btn-bm-outline btn-sm" onclick="switchRole('customer')">返回顧客前台</button>
+          </div>
+          <div class="bm-card p-3">${state.orders.map((o, idx) => `
+            <div class="d-flex flex-wrap justify-content-between align-items-center py-2 border-bottom">
+              <div><strong>${o.no}</strong> · <span class="small text-muted">${o.items.map(i => `${i.name}×${i.qty}`).join("、")}</span></div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bm-badge-purple">${o.status}</span>
+                ${nextMap[o.status] ? `<button class="btn btn-bm-primary btn-sm" onclick="advanceOrder(${idx}, '${nextMap[o.status]}')">推進至「${nextMap[o.status]}」</button>` : ""}
+              </div>
+            </div>`).join("")}</div>`;
+      } else if (role === "manager") {
+        bo.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold" style="color:#4A2C5E;"><i class="bi bi-box-seam me-2"></i>主管庫存與溫層警示中心</h1>
+            <button class="btn btn-bm-outline btn-sm" onclick="switchRole('customer')">返回顧客前台</button>
+          </div>
+          <div class="bm-card overflow-hidden"><table class="table table-bm mb-0">
+            <thead><tr><th>原物料</th><th>溫層</th><th>現有庫存</th><th>安全庫存</th><th>效期剩餘</th><th>燈號狀態</th></tr></thead>
+            <tbody>${state.ingredients.map(i => {
+              const low = i.stock <= i.safety;
+              const exp = i.days <= 7;
+              return `<tr>
+                <td class="fw-bold">${i.name}</td>
+                <td><span class="badge ${tempBadgeClass(i.zone)}">${i.zone}</span></td>
+                <td>${i.stock} ${i.unit}</td><td>${i.safety} ${i.unit}</td><td>${i.days} 天</td>
+                <td>${low ? '<span class="badge bm-badge-danger me-1">紅燈：低庫存</span>' : ''}${exp ? '<span class="badge bm-badge-warning">黃燈：即期</span>' : ''}${!low && !exp ? '<span class="badge bm-badge-success">綠燈：正常</span>' : ''}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table></div>`;
+      } else if (role === "admin") {
+        bo.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold" style="color:#4A2C5E;"><i class="bi bi-graph-up-arrow me-2"></i>老闆營運決策 Dashboard</h1>
+            <button class="btn btn-bm-outline btn-sm" onclick="switchRole('customer')">返回顧客前台</button>
+          </div>
+          <div class="row g-4">
+            <div class="col-lg-7"><div class="bm-card p-4"><h6 class="fw-bold mb-3" style="color:#4A2C5E;">近 7 日營業額趨勢</h6><canvas id="revChart" height="160"></canvas></div></div>
+            <div class="col-lg-5"><div class="bm-card p-4"><h6 class="fw-bold mb-3" style="color:#4A2C5E;">商品溫層銷售佔比</h6><canvas id="tempChart" height="160"></canvas></div></div>
+          </div>`;
+        new Chart(document.getElementById("revChart"), {
+          type: "bar",
+          data: { labels: ["D-6", "D-5", "D-4", "D-3", "D-2", "D-1", "今日"], datasets: [{ label: "營業額 (NT$)", data: [3200, 4180, 2950, 5120, 4680, 6240, 5490], backgroundColor: "#4A2C5E", borderRadius: 8 }] }
+        });
+        new Chart(document.getElementById("tempChart"), {
+          type: "doughnut",
+          data: { labels: ["常溫", "冷藏", "冷凍"], datasets: [{ data: [58, 34, 8], backgroundColor: ["#8A6D9E", "#4A2C5E", "#E5A93C"] }] }
+        });
+      }
+    }
+
+    function advanceOrder(idx, nextStatus) {
+      state.orders[idx].status = nextStatus;
+      saveState();
+      switchRole("staff");
+      showToast(`訂單 ${state.orders[idx].no} 已更新為「${nextStatus}」`);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCartBadge();
+      renderCatalog();
+      const csBtn = document.getElementById("bmCsBtn"), csPanel = document.getElementById("bmCsPanel"), csClose = document.getElementById("bmCsClose"), topBtn = document.getElementById("bmTopBtn");
+      csBtn.addEventListener("click", () => csPanel.classList.toggle("open"));
+      csClose.addEventListener("click", () => csPanel.classList.remove("open"));
+      window.addEventListener("scroll", () => topBtn.classList.toggle("show", window.scrollY > 240));
+      topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    });
+  </script>
+</body>
+</html>
